@@ -1,0 +1,9 @@
+# Hostinger deploys the whole repo into public_html, so send every
+# request into public/. Files outside public/ (.env, vendor, storage,
+# composer.json, ...) are then unreachable from the web.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
