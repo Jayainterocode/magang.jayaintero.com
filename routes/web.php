@@ -13,6 +13,8 @@ Route::get('artikel/{post:slug}', [Public\PostController::class, 'show'])->name(
 Route::get('tentang', [Public\PageController::class, 'about'])->name('about');
 Route::get('faq', [Public\FaqController::class, 'index'])->name('faq');
 Route::get('galeri', [Public\GalleryController::class, 'index'])->name('gallery');
+Route::get('sitemap.xml', [Public\SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('robots.txt', [Public\SitemapController::class, 'robots'])->name('robots');
 
 Route::get('daftar', [Public\ApplicationController::class, 'create'])->name('applications.create');
 Route::post('daftar', [Public\ApplicationController::class, 'store'])->middleware('throttle:applications')->name('applications.store');
