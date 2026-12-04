@@ -8,7 +8,7 @@
 
     const contact = $derived(page.props.contact);
 
-    const navigation = [
+    const fixedNavigation = [
         { label: 'Program', href: '/program' },
         { label: 'Tentang', href: '/tentang' },
         { label: 'Artikel', href: '/artikel' },
@@ -16,6 +16,9 @@
         { label: 'FAQ', href: '/faq' },
         { label: 'Cek Status', href: '/cek-status' },
     ];
+
+    // Pages made in the admin CMS with "Tampilkan di menu" switched on.
+    const navigation = $derived([...fixedNavigation, ...(page.props.menuPages ?? []).map((menuPage) => ({ label: menuPage.title, href: menuPage.href }))]);
 
     /** @param {string} href */
     function isActive(href) {
@@ -32,22 +35,22 @@
                 <BrandMark />
             </Link>
 
-            <nav class="hidden items-center gap-8 md:flex" aria-label="Navigasi utama">
+            <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Navigasi utama">
                 {#each navigation as item (item.href)}
                     <Link
                         href={item.href}
-                        class="text-sm font-semibold transition hover:text-primary {isActive(item.href) ? 'text-primary' : 'text-ink'}"
+                        class="text-sm font-semibold whitespace-nowrap transition hover:text-primary {isActive(item.href) ? 'text-primary' : 'text-ink'}"
                         aria-current={isActive(item.href) ? 'page' : undefined}
                     >
                         {item.label}
                     </Link>
                 {/each}
-                <Link href="/daftar" class="btn-primary py-2.5">Daftar Magang</Link>
+                <Link href="/daftar" class="btn-primary py-2.5 whitespace-nowrap">Daftar Magang</Link>
             </nav>
 
             <button
                 type="button"
-                class="inline-flex size-10 items-center justify-center rounded-lg text-primary md:hidden"
+                class="inline-flex size-10 items-center justify-center rounded-lg text-primary lg:hidden"
                 aria-expanded={isMenuOpen}
                 aria-controls="mobile-menu"
                 aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
@@ -64,7 +67,7 @@
         </div>
 
         {#if isMenuOpen}
-            <nav id="mobile-menu" class="border-t border-line bg-white px-4 pb-4 md:hidden" aria-label="Navigasi seluler">
+            <nav id="mobile-menu" class="border-t border-line bg-white px-4 pb-4 lg:hidden" aria-label="Navigasi seluler">
                 {#each navigation as item (item.href)}
                     <Link
                         href={item.href}

@@ -24,8 +24,22 @@ class PageController extends Controller
             ];
         })->values();
 
+        $customPages = Page::query()
+            ->custom()
+            ->orderBy('title')
+            ->get()
+            ->map(fn (Page $page): array => [
+                'id' => $page->id,
+                'title' => $page->title,
+                'url' => route('pages.show', $page),
+                'is_published' => $page->is_published,
+                'show_in_menu' => $page->show_in_menu,
+                'updated_at' => $page->updated_at?->translatedFormat('j M Y, H:i'),
+            ]);
+
         return Inertia::render('Admin/Pages/Index', [
             'pages' => $pages,
+            'customPages' => $customPages,
         ]);
     }
 
@@ -35,7 +49,7 @@ class PageController extends Controller
 
         return Inertia::render('Admin/Pages/Form', [
             'page' => [
-                ...Page::forKey($key)->only('key', 'title', 'intro', 'body'),
+                ...Page::forKey($key)->only('key', 'title', 'intro', 'body', 'custom_html'),
                 'label' => Page::Keys[$key],
             ],
         ]);

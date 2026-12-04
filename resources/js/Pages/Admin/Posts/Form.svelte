@@ -6,8 +6,9 @@
     import { Form, Link } from '@inertiajs/svelte';
     import PageHeader from '../../../Components/Admin/PageHeader.svelte';
     import Field from '../../../Components/Admin/Field.svelte';
+    import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
-    let { post, canPublish, articleTemplate, defaultCategory } = $props();
+    let { post, canPublish, articleTemplate, defaultCategory, canEmbedHtml } = $props();
 
     const isEditing = $derived(post !== null);
     const isInReview = $derived(post?.status === 'in_review');
@@ -54,6 +55,10 @@
         <Field label="Isi artikel" id="body" error={errors.body} hint="Mendukung Markdown: ## judul, - daftar, **tebal**, [tautan](https://…).">
             <textarea id="body" name="body" rows="14" class="field-input font-mono text-[13px]" required value={post?.body ?? articleTemplate ?? ''}></textarea>
         </Field>
+
+        {#if canEmbedHtml}
+            <CustomHtmlField value={post?.custom_html} error={errors.custom_html} hint="Tampil di bawah isi artikel. Untuk embed YouTube, Google Maps, Instagram, atau widget lain. Boleh berisi <iframe>, <style>, dan <script>." />
+        {/if}
 
         <Field label="Gambar sampul" id="cover_image" error={errors.cover_image} hint="JPG, PNG, atau WebP. Maks 2 MB.">
             {#if post?.cover_image_url}

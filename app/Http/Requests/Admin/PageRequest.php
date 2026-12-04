@@ -23,6 +23,7 @@ class PageRequest extends FormRequest
             'title' => ['required', 'string', 'max:150'],
             'intro' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string', 'max:50000'],
+            'custom_html' => ['nullable', 'string', 'max:100000'],
         ];
     }
 
@@ -35,6 +36,7 @@ class PageRequest extends FormRequest
             'title' => 'judul',
             'intro' => 'pengantar',
             'body' => 'isi halaman',
+            'custom_html' => 'HTML custom',
         ];
     }
 }

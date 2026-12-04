@@ -4,6 +4,7 @@
 
 <script>
     import { Link } from '@inertiajs/svelte';
+    import CustomHtml from '../../../Components/Public/CustomHtml.svelte';
 
     let { post } = $props();
 </script>
@@ -28,4 +29,5 @@
     {/if}
 
     <div class="rich-text mt-10">{@html post.body_html}</div>
+    <CustomHtml html={post.custom_html} class="mt-10" />
 </article>

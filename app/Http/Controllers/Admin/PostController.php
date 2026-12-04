@@ -55,6 +55,7 @@ class PostController extends Controller
             'canPublish' => $request->user()->can('publish', Post::class),
             'articleTemplate' => $isIntern ? self::articleTemplate() : null,
             'defaultCategory' => $isIntern ? 'Cerita Magang' : '',
+            'canEmbedHtml' => $request->user()->can('manage-content'),
         ]);
     }
 
@@ -62,6 +63,7 @@ class PostController extends Controller
     {
         Post::create([
             ...$request->safe()->only('title', 'category', 'excerpt', 'body', 'cover_image_alt'),
+            ...$this->customHtmlAttributes($request),
             ...$this->reviewAttributes($request, null),
             'user_id' => $request->user()->id,
             'cover_image' => $request->file('cover_image')?->store('posts', 'public'),
@@ -78,8 +80,9 @@ class PostController extends Controller
             'canPublish' => $request->user()->can('publish', Post::class),
             'articleTemplate' => null,
             'defaultCategory' => '',
+            'canEmbedHtml' => $request->user()->can('manage-content'),
             'post' => [
-                ...$post->only('id', 'title', 'slug', 'category', 'excerpt', 'body', 'cover_image_alt', 'review_note'),
+                ...$post->only('id', 'title', 'slug', 'category', 'excerpt', 'body', 'custom_html', 'cover_image_alt', 'review_note'),
                 'cover_image_url' => $post->coverImageUrl(),
                 'is_published' => $post->isPublished(),
                 'status' => $post->status()->value,
@@ -94,6 +97,7 @@ class PostController extends Controller
 
         $attributes = [
             ...$request->safe()->only('title', 'category', 'excerpt', 'body', 'cover_image_alt'),
+            ...$this->customHtmlAttributes($request),
             ...$this->reviewAttributes($request, $post),
         ];
 
@@ -185,6 +189,19 @@ class PostController extends Controller
             'submitted_at' => null,
             'review_note' => null,
         ];
+    }
+
+    /**
+     * Raw HTML runs as-is on the public site, so only admins and editors may set it.
+     * Interns' requests leave the stored value untouched.
+     *
+     * @return array{custom_html?: ?string}
+     */
+    private function customHtmlAttributes(PostRequest $request): array
+    {
+        return $request->user()->can('manage-content')
+            ? ['custom_html' => $request->validated('custom_html')]
+            : [];
     }
 
     private function deleteCoverImage(Post $post): void

@@ -41,6 +41,7 @@ class PostController extends Controller
             'post' => [
                 ...$this->card($post),
                 'body_html' => Str::safeMarkdown($post->body),
+                'custom_html' => $post->custom_html,
             ],
         ])->withViewData('seo', SeoMeta::forPost($post));
     }

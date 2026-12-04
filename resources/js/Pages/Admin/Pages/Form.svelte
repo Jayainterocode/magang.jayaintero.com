@@ -6,6 +6,7 @@
     import { Form, Link } from '@inertiajs/svelte';
     import PageHeader from '../../../Components/Admin/PageHeader.svelte';
     import Field from '../../../Components/Admin/Field.svelte';
+    import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
     let { page } = $props();
 
@@ -44,6 +45,10 @@
         <Field label="Isi" id="body" error={errors.body} hint="{hint.body} Mendukung Markdown: ## judul, - daftar, **tebal**.">
             <textarea id="body" name="body" rows="14" class="field-input font-mono text-[13px]" required value={page.body}></textarea>
         </Field>
+
+        {#if page.key !== 'home'}
+            <CustomHtmlField value={page.custom_html} error={errors.custom_html} hint="Tampil di bawah isi halaman. Untuk embed YouTube, Google Maps, Google Form, atau widget lain. Boleh berisi <iframe>, <style>, dan <script>." />
+        {/if}
 
         <div class="flex flex-wrap gap-3 border-t border-line pt-6">
             <button type="submit" class="btn-primary" disabled={processing}>{processing ? 'Menyimpan…' : 'Simpan halaman'}</button>

@@ -11,6 +11,7 @@ use App\Http\Requests\StoreApplicationRequest;
 use App\Http\Seo\SeoMeta;
 use App\Models\Application;
 use App\Models\Program;
+use App\Models\Setting;
 use App\Notifications\ApplicationSubmitted;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class ApplicationController extends Controller
             'selectedProgramId' => $selectedProgram['id'] ?? null,
             'educationLevels' => EducationLevel::options(),
             'genders' => array_map(fn (Gender $gender): array => ['value' => $gender->value, 'label' => $gender->label()], Gender::cases()),
+            'customHtml' => Setting::value('application_custom_html'),
         ])->withViewData('seo', new SeoMeta(
             title: 'Daftar Magang',
             description: 'Form lamaran magang Jaya Intero untuk siswa SMK dan mahasiswa.',
