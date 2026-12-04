@@ -10,6 +10,8 @@
     let { program, educationLevels } = $props();
 
     const isEditing = $derived(program !== null);
+
+    let hasDeadline = $state(program === null ? true : program.has_deadline);
 </script>
 
 <svelte:head>
@@ -73,12 +75,34 @@
             <Field label="Kuota peserta" id="quota" error={errors.quota} hint="Kosongkan jika tidak dibatasi.">
                 <input id="quota" name="quota" type="number" min="1" max="500" class="field-input" value={program?.quota ?? ''} />
             </Field>
-            <Field label="Pendaftaran dibuka" id="opens_at" error={errors.opens_at}>
+            <Field label="Pendaftaran dibuka" id="opens_at" error={errors.opens_at} hint="Kosongkan agar langsung buka.">
                 <input id="opens_at" name="opens_at" type="date" class="field-input" value={program?.opens_at ?? ''} />
             </Field>
-            <Field label="Pendaftaran ditutup" id="closes_at" error={errors.closes_at}>
-                <input id="closes_at" name="closes_at" type="date" class="field-input" value={program?.closes_at ?? ''} />
-            </Field>
+            <fieldset class="sm:col-span-2">
+                <legend class="field-label">Batas waktu pendaftaran</legend>
+                <input type="hidden" name="has_deadline" value={hasDeadline ? '1' : '0'} />
+                <div class="flex flex-wrap gap-3">
+                    <label class="flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">
+                        <input type="radio" bind:group={hasDeadline} value={false} class="size-4 border-line" />
+                        Tanpa batas waktu (buka terus)
+                    </label>
+                    <label class="flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">
+                        <input type="radio" bind:group={hasDeadline} value={true} class="size-4 border-line" />
+                        Ada tanggal tutup
+                    </label>
+                </div>
+                {#if hasDeadline}
+                    <div class="mt-4 max-w-xs">
+                        <Field label="Pendaftaran ditutup" id="closes_at" error={errors.closes_at}>
+                            <input id="closes_at" name="closes_at" type="date" class="field-input" value={program?.closes_at ?? ''} required />
+                        </Field>
+                    </div>
+                {:else}
+                    <p class="mt-2 text-xs text-muted">
+                        Pendaftaran tetap buka sampai program disembunyikan atau pendaftaran ditutup di Pengaturan.
+                    </p>
+                {/if}
+            </fieldset>
         </div>
 
         <label class="flex items-center gap-3 rounded-xl bg-surface px-4 py-3 text-sm font-semibold">

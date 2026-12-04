@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
@@ -28,6 +29,7 @@ class HomeController extends Controller
 
         $latestPosts = Post::query()
             ->published()
+            ->with('author.program:id,title')
             ->latest('published_at')
             ->limit(3)
             ->get()
@@ -43,6 +45,10 @@ class HomeController extends Controller
             'faqs' => FaqController::published(limit: 4),
             'gallery' => GalleryController::items(limit: 6),
             'posts' => $latestPosts,
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Program Magang Jaya Intero',
+            description: 'Info dan pendaftaran magang Jaya Intero untuk siswa SMK dan mahasiswa: renovasi, interior, dan material bangunan di Medan.',
+            jsonLd: [SeoMeta::website(), SeoMeta::organization()],
+        ));
     }
 }

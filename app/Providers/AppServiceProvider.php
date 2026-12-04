@@ -26,10 +26,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         /*
-         * Admins handle programs, applicants, and site settings.
-         * Editors only manage public content (pages, articles, FAQ, gallery).
+         * Admins handle programs, applicants, users, and site settings.
+         * Editors manage public content (pages, articles, FAQ, gallery).
+         * Interns only write their own articles, which an admin or editor publishes.
          */
         Gate::define('manage-recruitment', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manage-content', fn (User $user): bool => $user->isContentManager());
 
         // Complements the per-email lockout in LoginRequest: caps guesses across many accounts from one device.
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(20)->by($request->ip()));

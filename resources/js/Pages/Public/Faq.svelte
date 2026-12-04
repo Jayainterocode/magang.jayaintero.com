@@ -29,7 +29,6 @@
 
 <svelte:head>
     <title>FAQ · Magang Jaya Intero</title>
-    <meta name="description" content="Pertanyaan yang sering diajukan tentang magang di Jaya Intero." />
 </svelte:head>
 
 <PageHero label="#FAQ" title="Yang sering ditanyakan" />

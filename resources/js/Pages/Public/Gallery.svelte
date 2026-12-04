@@ -10,7 +10,6 @@
 
 <svelte:head>
     <title>Galeri · Magang Jaya Intero</title>
-    <meta name="description" content="Foto kegiatan peserta magang dan proyek Jaya Intero." />
 </svelte:head>
 
 <PageHero label="#Galeri" title="Galeri kegiatan" />
@@ -23,7 +22,7 @@
             {#each items as item (item.id)}
                 <li>
                     <figure class="overflow-hidden rounded-card border-4 border-white bg-white shadow-sm ring-1 ring-line">
-                        <img src={item.image_url} alt={item.caption} class="aspect-[4/3] w-full object-cover" loading="lazy" />
+                        <img src={item.image_url} alt={item.caption} width="800" height="600" class="aspect-[4/3] w-full object-cover" loading="lazy" decoding="async" />
                         <figcaption class="px-4 py-3 text-sm font-semibold text-ink">{item.caption}</figcaption>
                     </figure>
                 </li>

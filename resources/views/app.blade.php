@@ -8,12 +8,13 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <meta property="og:site_name" content="Magang Jaya Intero">
-        <meta property="og:image" content="{{ asset('images/logo-tile.png') }}">
+        <meta property="og:locale" content="id_ID">
+        @include('partials.seo', ['seo' => $seo ?? null])
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <x-inertia::head>
-            <title>{{ config('app.name') }}</title>
+            <title>{{ isset($seo) ? $seo->fullTitle() : config('app.name') }}</title>
         </x-inertia::head>
     </head>
     <body class="bg-white font-sans text-ink antialiased">

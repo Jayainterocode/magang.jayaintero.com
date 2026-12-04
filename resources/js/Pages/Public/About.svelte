@@ -11,7 +11,6 @@
 
 <svelte:head>
     <title>{page.title} · Magang Jaya Intero</title>
-    {#if page.intro}<meta name="description" content={page.intro} />{/if}
 </svelte:head>
 
 <PageHero label="#TentangMagang" title={page.title} intro={page.intro} />

@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => fn (): ?array => $request->user()?->only('id', 'name', 'email', 'role'),
                 'canManageRecruitment' => fn (): bool => (bool) $request->user()?->can('manage-recruitment'),
+                'canManageContent' => fn (): bool => (bool) $request->user()?->can('manage-content'),
             ],
             'contact' => fn (): array => Setting::contact(),
             'flash' => [

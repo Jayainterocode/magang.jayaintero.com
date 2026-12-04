@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\Program;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -23,7 +24,10 @@ class ProgramController extends Controller
 
         return Inertia::render('Public/Programs/Index', [
             'programs' => $programs,
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Program Magang',
+            description: 'Daftar program magang Jaya Intero untuk siswa SMK dan mahasiswa di Medan: pilih sesuai jurusan dan jenjang pendidikan.',
+        ));
     }
 
     public function show(Program $program): Response
@@ -36,6 +40,6 @@ class ProgramController extends Controller
                 'description_html' => Str::safeMarkdown($program->description),
                 'qualifications_html' => Str::safeMarkdown($program->qualifications),
             ],
-        ]);
+        ])->withViewData('seo', SeoMeta::forProgram($program));
     }
 }

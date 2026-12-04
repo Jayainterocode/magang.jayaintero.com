@@ -48,7 +48,7 @@
                         </td>
                         <td class="px-5 py-4 text-muted">{program.education_levels.join(', ')}</td>
                         <td class="px-5 py-4 text-muted">
-                            {program.opens_at ?? '—'} – {program.closes_at ?? '—'}
+                            {program.opens_at ?? '—'} – {program.closes_at ?? 'tanpa batas'}
                         </td>
                         <td class="px-5 py-4">
                             {#if !program.is_published}

@@ -10,6 +10,7 @@
     const status = $derived(page.props.flash.status);
 
     const canManageRecruitment = $derived(page.props.auth.canManageRecruitment);
+    const canManageContent = $derived(page.props.auth.canManageContent);
 
     const navigation = $derived(
         [
@@ -17,11 +18,12 @@
             { label: 'Lamaran', href: '/admin/applications', isReady: true, adminOnly: true },
             { label: 'Program Magang', href: '/admin/programs', isReady: true, adminOnly: true },
             { label: 'Artikel', href: '/admin/posts', isReady: true },
-            { label: 'FAQ', href: '/admin/faqs', isReady: true },
-            { label: 'Galeri', href: '/admin/gallery', isReady: true },
-            { label: 'Halaman', href: '/admin/pages', isReady: true },
+            { label: 'FAQ', href: '/admin/faqs', isReady: true, contentOnly: true },
+            { label: 'Galeri', href: '/admin/gallery', isReady: true, contentOnly: true },
+            { label: 'Halaman', href: '/admin/pages', isReady: true, contentOnly: true },
+            { label: 'Pengguna', href: '/admin/users', isReady: true, adminOnly: true },
             { label: 'Pengaturan', href: '/admin/settings', isReady: true, adminOnly: true },
-        ].filter((item) => !item.adminOnly || canManageRecruitment),
+        ].filter((item) => (!item.adminOnly || canManageRecruitment) && (!item.contentOnly || canManageContent)),
     );
 
     /** @param {string} href */
@@ -31,7 +33,7 @@
         return href === '/admin' ? path === href : path === href || path.startsWith(`${href}/`);
     }
 
-    const roleLabels = { admin: 'Admin', editor: 'Editor konten' };
+    const roleLabels = { admin: 'Admin', editor: 'Editor konten', intern: 'Peserta magang' };
 </script>
 
 <div class="min-h-screen bg-surface lg:grid lg:grid-cols-[16rem_1fr]">

@@ -8,6 +8,7 @@ use App\Enums\EducationLevel;
 use App\Enums\Gender;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreApplicationRequest;
+use App\Http\Seo\SeoMeta;
 use App\Models\Application;
 use App\Models\Program;
 use App\Notifications\ApplicationSubmitted;
@@ -46,7 +47,10 @@ class ApplicationController extends Controller
             'selectedProgramId' => $selectedProgram['id'] ?? null,
             'educationLevels' => EducationLevel::options(),
             'genders' => array_map(fn (Gender $gender): array => ['value' => $gender->value, 'label' => $gender->label()], Gender::cases()),
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Daftar Magang',
+            description: 'Form lamaran magang Jaya Intero untuk siswa SMK dan mahasiswa.',
+        ));
     }
 
     public function store(StoreApplicationRequest $request): RedirectResponse
@@ -114,6 +118,6 @@ class ApplicationController extends Controller
                 'email' => $application->email,
                 'program' => $application->program->title,
             ],
-        ]);
+        ])->withViewData('seo', new SeoMeta(title: 'Lamaran terkirim', indexable: false));
     }
 }

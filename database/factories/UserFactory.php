@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\UserRole;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -42,6 +43,18 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => UserRole::Admin,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an intern writing about their internship.
+     */
+    public function intern(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Intern,
+            'program_id' => Program::factory(),
+            'internship_ends_on' => now()->addMonth()->toDateString(),
         ]);
     }
 

@@ -12,7 +12,6 @@
 
 <svelte:head>
     <title>Artikel · Magang Jaya Intero</title>
-    <meta name="description" content="Kabar, pengumuman, dan cerita kegiatan magang di Jaya Intero." />
 </svelte:head>
 
 <PageHero label="#Artikel" title="Kabar magang" intro="Pengumuman, cerita kegiatan, dan tips untuk calon peserta magang." />

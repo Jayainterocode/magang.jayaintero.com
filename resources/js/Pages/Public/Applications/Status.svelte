@@ -17,7 +17,6 @@
 
 <svelte:head>
     <title>Cek Status Lamaran · Magang Jaya Intero</title>
-    <meta name="description" content="Cek status lamaran magang Jaya Intero dengan kode lamaran dan email." />
 </svelte:head>
 
 <PageHero label="#CekStatus" title="Cek status lamaran" intro="Masukkan kode lamaran dan email yang kamu pakai saat mendaftar." />

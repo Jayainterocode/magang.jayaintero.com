@@ -44,10 +44,7 @@ class ProgramController extends Controller
 
     public function store(ProgramRequest $request): RedirectResponse
     {
-        Program::create([
-            ...$request->validated(),
-            'is_published' => $request->boolean('is_published'),
-        ]);
+        Program::create($this->attributesFrom($request));
 
         return to_route('admin.programs.index')->with('status', 'Program berhasil ditambahkan.');
     }
@@ -60,6 +57,7 @@ class ProgramController extends Controller
                 'education_levels' => $program->education_levels->map->value->values(),
                 'opens_at' => $program->opens_at?->toDateString(),
                 'closes_at' => $program->closes_at?->toDateString(),
+                'has_deadline' => $program->closes_at !== null,
             ],
             'educationLevels' => EducationLevel::options(),
         ]);
@@ -67,12 +65,29 @@ class ProgramController extends Controller
 
     public function update(ProgramRequest $request, Program $program): RedirectResponse
     {
-        $program->update([
-            ...$request->validated(),
-            'is_published' => $request->boolean('is_published'),
-        ]);
+        $program->update($this->attributesFrom($request));
 
         return to_route('admin.programs.index')->with('status', 'Program berhasil diperbarui.');
+    }
+
+    /**
+     * Choosing "no deadline" clears the closing date, so registration stays open
+     * until the program is unpublished or registration is switched off site-wide.
+     *
+     * @return array<string, mixed>
+     */
+    private function attributesFrom(ProgramRequest $request): array
+    {
+        $attributes = [
+            ...$request->safe()->except('has_deadline'),
+            'is_published' => $request->boolean('is_published'),
+        ];
+
+        if ($request->has('has_deadline') && ! $request->boolean('has_deadline')) {
+            $attributes['closes_at'] = null;
+        }
+
+        return $attributes;
     }
 
     public function destroy(Program $program): RedirectResponse

@@ -13,6 +13,8 @@ Route::get('artikel/{post:slug}', [Public\PostController::class, 'show'])->name(
 Route::get('tentang', [Public\PageController::class, 'about'])->name('about');
 Route::get('faq', [Public\FaqController::class, 'index'])->name('faq');
 Route::get('galeri', [Public\GalleryController::class, 'index'])->name('gallery');
+Route::get('sitemap.xml', [Public\SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('robots.txt', [Public\SitemapController::class, 'robots'])->name('robots');
 
 Route::get('daftar', [Public\ApplicationController::class, 'create'])->name('applications.create');
 Route::post('daftar', [Public\ApplicationController::class, 'store'])->middleware('throttle:applications')->name('applications.store');
@@ -30,13 +32,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
-        // Public content: admins and editors.
+        // Articles: every staff role. PostPolicy limits interns to their own unpublished articles.
         Route::resource('posts', Admin\PostController::class)->except('show');
-        Route::resource('faqs', Admin\FaqController::class)->except('show');
-        Route::resource('gallery', Admin\GalleryItemController::class)->except('show');
-        Route::get('pages', [Admin\PageController::class, 'index'])->name('pages.index');
-        Route::get('pages/{key}/edit', [Admin\PageController::class, 'edit'])->name('pages.edit');
-        Route::put('pages/{key}', [Admin\PageController::class, 'update'])->name('pages.update');
+
+        // Other public content: admins and editors.
+        Route::middleware('can:manage-content')->group(function () {
+            Route::resource('faqs', Admin\FaqController::class)->except('show');
+            Route::resource('gallery', Admin\GalleryItemController::class)->except('show');
+            Route::get('pages', [Admin\PageController::class, 'index'])->name('pages.index');
+            Route::get('pages/{key}/edit', [Admin\PageController::class, 'edit'])->name('pages.edit');
+            Route::put('pages/{key}', [Admin\PageController::class, 'update'])->name('pages.update');
+        });
 
         // Recruitment and site settings: admins only.
         Route::middleware('can:manage-recruitment')->group(function () {
@@ -49,6 +55,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->name('applications.documents.show');
 
             Route::resource('programs', Admin\ProgramController::class)->except('show');
+            Route::resource('users', Admin\UserController::class)->except('show');
             Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         });

@@ -119,7 +119,6 @@
 
 <svelte:head>
     <title>Daftar Magang · Magang Jaya Intero</title>
-    <meta name="description" content="Form lamaran magang Jaya Intero untuk siswa SMK dan mahasiswa." />
 </svelte:head>
 
 <PageHero label="#DaftarMagang" title="Form lamaran magang" intro="Isi empat langkah singkat. Siapkan CV, surat pengantar, dan pas foto." />

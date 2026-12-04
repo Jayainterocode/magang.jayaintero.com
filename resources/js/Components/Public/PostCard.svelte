@@ -7,7 +7,7 @@
 <article class="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white">
     <Link href="/artikel/{post.slug}" tabindex="-1" aria-hidden="true">
         {#if post.cover_image_url}
-            <img src={post.cover_image_url} alt="" class="aspect-[16/9] w-full object-cover" loading="lazy" />
+            <img src={post.cover_image_url} alt="" width="1200" height="675" class="aspect-[16/9] w-full object-cover" loading="lazy" decoding="async" />
         {:else}
             <div class="bg-brand-gradient aspect-[16/9] w-full"></div>
         {/if}

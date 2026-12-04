@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckApplicationStatusRequest;
+use App\Http\Seo\SeoMeta;
 use App\Models\Application;
 use App\Models\ApplicationStatusLog;
 use Inertia\Inertia;
@@ -15,7 +16,7 @@ class ApplicationStatusController extends Controller
     {
         return Inertia::render('Public/Applications/Status', [
             'result' => null,
-        ]);
+        ])->withViewData('seo', new SeoMeta(title: 'Cek Status Lamaran', indexable: false));
     }
 
     /**
@@ -38,7 +39,7 @@ class ApplicationStatusController extends Controller
                 'result' => null,
                 'notFound' => true,
                 'lookup' => $request->only('code', 'email'),
-            ]);
+            ])->withViewData('seo', new SeoMeta(title: 'Cek Status Lamaran', indexable: false));
         }
 
         return Inertia::render('Public/Applications/Status', [
@@ -58,6 +59,6 @@ class ApplicationStatusController extends Controller
                     'date' => $log->created_at->translatedFormat('j F Y, H:i'),
                 ]),
             ],
-        ]);
+        ])->withViewData('seo', new SeoMeta(title: 'Cek Status Lamaran', indexable: false));
     }
 }
