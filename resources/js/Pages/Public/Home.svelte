@@ -40,7 +40,7 @@
             class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-card border-4 border-white/90 bg-white/10 shadow-[12px_12px_0_0_rgb(45_85_146_/_0.6)]"
         >
             {#if gallery.length > 0}
-                <img src={gallery[0].image_url} alt={gallery[0].caption} class="size-full object-cover" />
+                <img src={gallery[0].image_url} alt={gallery[0].caption} width="800" height="600" class="size-full object-cover" fetchpriority="high" />
             {:else}
                 <span class="label-tag px-6 text-center text-white/80">Foto: tim Jaya Intero di lokasi proyek</span>
             {/if}
@@ -119,7 +119,7 @@
             <ul class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {#each gallery as item (item.id)}
                     <li class="overflow-hidden rounded-2xl border-4 border-white bg-white shadow-sm">
-                        <img src={item.image_url} alt={item.caption} class="aspect-square w-full object-cover" loading="lazy" />
+                        <img src={item.image_url} alt={item.caption} width="600" height="600" class="aspect-square w-full object-cover" loading="lazy" decoding="async" />
                     </li>
                 {/each}
             </ul>

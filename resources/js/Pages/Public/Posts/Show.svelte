@@ -24,7 +24,7 @@
     {/if}
 
     {#if post.cover_image_url}
-        <img src={post.cover_image_url} alt={post.cover_image_alt ?? ''} class="mt-8 aspect-[16/9] w-full rounded-card object-cover" />
+        <img src={post.cover_image_url} alt={post.cover_image_alt ?? ''} width="1200" height="675" class="mt-8 aspect-[16/9] w-full rounded-card object-cover" fetchpriority="high" />
     {/if}
 
     <div class="rich-text mt-10">{@html post.body_html}</div>
