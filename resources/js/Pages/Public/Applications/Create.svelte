@@ -6,8 +6,9 @@
     import { Link, page, useForm } from '@inertiajs/svelte';
     import PageHero from '../../../Components/Public/PageHero.svelte';
     import Field from '../../../Components/Admin/Field.svelte';
+    import CustomHtml from '../../../Components/Public/CustomHtml.svelte';
 
-    let { programs, selectedProgramId, educationLevels, genders } = $props();
+    let { programs, selectedProgramId, educationLevels, genders, customHtml } = $props();
 
     const steps = [
         { title: 'Program', fields: ['program_id', 'start_date', 'end_date', 'motivation'] },
@@ -124,6 +125,8 @@
 <PageHero label="#DaftarMagang" title="Form lamaran magang" intro="Isi empat langkah singkat. Siapkan CV, surat pengantar, dan pas foto." />
 
 <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
+    <CustomHtml html={customHtml} class="mb-10" />
+
     {#if programs.length === 0}
         <div class="rounded-card border border-dashed border-line p-10 text-center">
             <p class="text-lg font-bold text-primary">Pendaftaran sedang tutup</p>

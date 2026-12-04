@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['user_id', 'title', 'slug', 'category', 'excerpt', 'body', 'cover_image', 'cover_image_alt', 'published_at', 'submitted_at', 'review_note'])]
+#[Fillable(['user_id', 'title', 'slug', 'category', 'excerpt', 'body', 'custom_html', 'cover_image', 'cover_image_alt', 'published_at', 'submitted_at', 'review_note'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */

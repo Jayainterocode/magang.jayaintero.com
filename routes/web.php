@@ -11,6 +11,7 @@ Route::get('program/{program:slug}', [Public\ProgramController::class, 'show'])-
 Route::get('artikel', [Public\PostController::class, 'index'])->name('posts.index');
 Route::get('artikel/{post:slug}', [Public\PostController::class, 'show'])->name('posts.show');
 Route::get('tentang', [Public\PageController::class, 'about'])->name('about');
+Route::get('halaman/{page:slug}', [Public\PageController::class, 'show'])->name('pages.show');
 Route::get('faq', [Public\FaqController::class, 'index'])->name('faq');
 Route::get('galeri', [Public\GalleryController::class, 'index'])->name('gallery');
 Route::get('sitemap.xml', [Public\SitemapController::class, 'sitemap'])->name('sitemap');
@@ -40,6 +41,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('faqs', Admin\FaqController::class)->except('show');
             Route::resource('gallery', Admin\GalleryItemController::class)->except('show');
             Route::get('pages', [Admin\PageController::class, 'index'])->name('pages.index');
+            Route::get('pages/create', [Admin\CustomPageController::class, 'create'])->name('pages.create');
+            Route::post('pages', [Admin\CustomPageController::class, 'store'])->name('pages.store');
+            Route::get('pages/custom/{page:id}/edit', [Admin\CustomPageController::class, 'edit'])->name('pages.custom.edit');
+            Route::put('pages/custom/{page:id}', [Admin\CustomPageController::class, 'update'])->name('pages.custom.update');
+            Route::delete('pages/custom/{page:id}', [Admin\CustomPageController::class, 'destroy'])->name('pages.custom.destroy');
             Route::get('pages/{key}/edit', [Admin\PageController::class, 'edit'])->name('pages.edit');
             Route::put('pages/{key}', [Admin\PageController::class, 'update'])->name('pages.update');
         });

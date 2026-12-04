@@ -18,6 +18,7 @@ return [
         'contact_youtube' => 'JAYA INTERO',
         'contact_address' => 'Jl. Ngumban Surbakti No.61 D, Medan Selayang',
         'registration_open' => '1',
+        'application_custom_html' => null,
     ],
 
 ];

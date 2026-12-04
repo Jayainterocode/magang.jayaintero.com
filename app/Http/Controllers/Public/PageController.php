@@ -20,6 +20,21 @@ class PageController extends Controller
                 'title' => $page->title,
                 'intro' => $page->intro,
                 'body_html' => Str::safeMarkdown($page->body),
+                'custom_html' => $page->custom_html,
+            ],
+        ])->withViewData('seo', new SeoMeta(title: $page->title, description: (string) ($page->intro ?: $page->body)));
+    }
+
+    public function show(Page $page): Response
+    {
+        abort_unless($page->isCustom() && $page->is_published, 404);
+
+        return Inertia::render('Public/Pages/Show', [
+            'page' => [
+                'title' => $page->title,
+                'intro' => $page->intro,
+                'body_html' => filled($page->body) ? Str::safeMarkdown($page->body) : null,
+                'custom_html' => $page->custom_html,
             ],
         ])->withViewData('seo', new SeoMeta(title: $page->title, description: (string) ($page->intro ?: $page->body)));
     }

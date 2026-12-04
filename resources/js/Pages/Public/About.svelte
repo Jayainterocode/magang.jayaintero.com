@@ -5,6 +5,7 @@
 <script>
     import { Link } from '@inertiajs/svelte';
     import PageHero from '../../Components/Public/PageHero.svelte';
+    import CustomHtml from '../../Components/Public/CustomHtml.svelte';
 
     let { page } = $props();
 </script>
@@ -17,5 +18,6 @@
 
 <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
     <div class="rich-text">{@html page.body_html}</div>
+    <CustomHtml html={page.custom_html} class="mt-10" />
     <Link href="/program" class="btn-primary mt-12">Lihat program magang</Link>
 </section>

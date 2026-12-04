@@ -17,7 +17,7 @@ class SettingController extends Controller
 
         return Inertia::render('Admin/Settings/Edit', [
             'settings' => [
-                ...array_intersect_key($values, array_flip(['contact_instagram', 'contact_whatsapp', 'contact_youtube', 'contact_address'])),
+                ...array_intersect_key($values, array_flip(['contact_instagram', 'contact_whatsapp', 'contact_youtube', 'contact_address', 'application_custom_html'])),
                 'registration_open' => $values['registration_open'] === '1',
             ],
         ]);

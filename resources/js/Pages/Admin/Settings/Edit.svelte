@@ -6,6 +6,7 @@
     import { Form } from '@inertiajs/svelte';
     import PageHeader from '../../../Components/Admin/PageHeader.svelte';
     import Field from '../../../Components/Admin/Field.svelte';
+    import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
     let { settings } = $props();
 </script>
@@ -43,6 +44,14 @@
                     <span class="block text-muted">Matikan untuk menutup semua lamaran sekaligus, apa pun periode programnya.</span>
                 </span>
             </label>
+            <div class="pt-3">
+                <CustomHtmlField
+                    name="application_custom_html"
+                    value={settings.application_custom_html}
+                    error={errors.application_custom_html}
+                    hint="Tampil di halaman Daftar Magang, di atas form lamaran. Misal video panduan mendaftar atau Google Maps lokasi. Boleh berisi <iframe>, <style>, dan <script>."
+                />
+            </div>
         </fieldset>
 
         <div class="flex items-center gap-4 border-t border-line pt-6">

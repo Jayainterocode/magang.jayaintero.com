@@ -28,6 +28,7 @@ class SettingRequest extends FormRequest
             'contact_youtube' => ['nullable', 'string', 'max:100'],
             'contact_address' => ['nullable', 'string', 'max:255'],
             'registration_open' => ['boolean'],
+            'application_custom_html' => ['nullable', 'string', 'max:100000'],
         ];
     }
 
@@ -41,6 +42,7 @@ class SettingRequest extends FormRequest
             'contact_whatsapp' => 'nomor WhatsApp',
             'contact_youtube' => 'YouTube',
             'contact_address' => 'alamat',
+            'application_custom_html' => 'HTML custom halaman pendaftaran',
         ];
     }
 }

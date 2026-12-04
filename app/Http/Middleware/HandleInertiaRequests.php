@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Page;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -44,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                 'canManageContent' => fn (): bool => (bool) $request->user()?->can('manage-content'),
             ],
             'contact' => fn (): array => Setting::contact(),
+            'menuPages' => fn (): array => Page::menuLinks(),
             'flash' => [
                 'status' => fn (): ?string => $request->session()->get('status'),
             ],
