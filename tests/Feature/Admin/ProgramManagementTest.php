@@ -114,3 +114,42 @@ test('admins can delete a program', function () {
 
     expect(Program::count())->toBe(0);
 });
+
+test('admins can keep registration open with no deadline', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.programs.store'), validProgramData([
+            'opens_at' => now()->subDay()->toDateString(),
+            'has_deadline' => '0',
+            'closes_at' => '2026-12-31',
+        ]))
+        ->assertRedirect(route('admin.programs.index'));
+
+    $program = Program::sole();
+
+    expect($program->closes_at)->toBeNull()
+        ->and($program->isOpen())->toBeTrue();
+});
+
+test('a program with a deadline needs a closing date', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.programs.store'), validProgramData(['has_deadline' => '1', 'closes_at' => '']))
+        ->assertSessionHasErrors('closes_at');
+});
+
+test('removing the deadline from a program clears its closing date', function () {
+    $program = Program::factory()->create(['closes_at' => now()->addWeek()]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.programs.update', $program), validProgramData(['has_deadline' => '0']))
+        ->assertRedirect(route('admin.programs.index'));
+
+    expect($program->fresh()->closes_at)->toBeNull();
+});
+
+test('the edit form knows whether a program has a deadline', function () {
+    $program = Program::factory()->create(['closes_at' => null]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.programs.edit', $program))
+        ->assertInertia(fn (Assert $page) => $page->where('program.has_deadline', false));
+});

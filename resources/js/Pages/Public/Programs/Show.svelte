@@ -50,12 +50,18 @@
                     <dd class="mt-1 font-bold text-ink">{program.quota} peserta</dd>
                 </div>
             {/if}
-            {#if program.opens_at || program.closes_at}
-                <div>
-                    <dt class="label-tag text-muted">Periode pendaftaran</dt>
-                    <dd class="mt-1 font-bold text-ink">{program.opens_at ?? '—'} – {program.closes_at ?? '—'}</dd>
-                </div>
-            {/if}
+            <div>
+                <dt class="label-tag text-muted">Periode pendaftaran</dt>
+                <dd class="mt-1 font-bold text-ink">
+                    {#if program.closes_at}
+                        {program.opens_at ?? 'Sekarang'} – {program.closes_at}
+                    {:else if program.opens_at}
+                        Mulai {program.opens_at}, tanpa batas waktu
+                    {:else}
+                        Tanpa batas waktu
+                    {/if}
+                </dd>
+            </div>
         </dl>
 
         <div class="mt-6 border-t border-line pt-6">

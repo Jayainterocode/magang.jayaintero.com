@@ -35,7 +35,8 @@ class ProgramRequest extends FormRequest
             'duration_months' => ['required', 'integer', 'between:1,12'],
             'quota' => ['nullable', 'integer', 'between:1,500'],
             'opens_at' => ['nullable', 'date'],
-            'closes_at' => ['nullable', 'date', 'after_or_equal:opens_at'],
+            'has_deadline' => ['boolean'],
+            'closes_at' => ['nullable', 'required_if_accepted:has_deadline', 'date', 'after_or_equal:opens_at'],
             'is_published' => ['boolean'],
         ];
     }

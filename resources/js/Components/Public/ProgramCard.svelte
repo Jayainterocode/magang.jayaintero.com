@@ -20,6 +20,8 @@
         <div><dt class="sr-only">Durasi</dt><dd class="font-bold">{program.duration_months} bulan</dd></div>
         {#if program.closes_at}
             <div class="flex gap-1"><dt class="text-muted">Tutup</dt><dd class="font-bold">{program.closes_at}</dd></div>
+        {:else if program.is_open}
+            <div class="flex gap-1"><dt class="sr-only">Pendaftaran</dt><dd class="font-bold">Buka terus</dd></div>
         {/if}
     </dl>
     <Link href="/program/{program.slug}" class="btn-primary mt-6 w-full">Lihat detail</Link>
