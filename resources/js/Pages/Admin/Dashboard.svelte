@@ -6,7 +6,15 @@
     import { Link, page } from '@inertiajs/svelte';
     import ApplicationStatusBadge from '../../Components/Admin/ApplicationStatusBadge.svelte';
 
-    let { contentStats, applicationStats, myPosts } = $props();
+    let { contentStats, applicationStats, myPosts, internReport } = $props();
+
+    const articleStatusClasses = {
+        none: 'bg-red-100 text-red-800',
+        draft: 'bg-line/70 text-muted',
+        needs_revision: 'bg-accent text-primary-dark',
+        in_review: 'bg-accent text-primary-dark',
+        published: 'bg-secondary/15 text-primary-dark',
+    };
 
     const user = $derived(page.props.auth.user);
 
@@ -118,6 +126,45 @@
                 {/each}
             </ul>
         {/if}
+    </section>
+{/if}
+
+{#if internReport && internReport.length > 0}
+    <section class="mt-10">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 class="label-tag text-muted">Dokumentasi peserta magang</h2>
+            <Link href="/admin/posts?status=in_review" class="text-sm font-bold text-primary hover:underline">Artikel menunggu review →</Link>
+        </div>
+        <div class="mt-3 overflow-x-auto rounded-card border border-line bg-white">
+            <table class="w-full min-w-[640px] text-left text-sm">
+                <thead class="border-b border-line bg-surface">
+                    <tr class="label-tag text-muted">
+                        <th class="px-5 py-3">Peserta</th>
+                        <th class="px-5 py-3">Selesai magang</th>
+                        <th class="px-5 py-3">Artikel</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    {#each internReport as intern (intern.id)}
+                        <tr class={intern.is_overdue ? 'bg-red-50' : ''}>
+                            <td class="px-5 py-3">
+                                <p class="font-bold text-ink">{intern.name}</p>
+                                {#if intern.program}<p class="text-xs text-muted">{intern.program}</p>{/if}
+                            </td>
+                            <td class="px-5 py-3 text-muted">
+                                {intern.internship_ends_on ?? '—'}
+                                {#if intern.is_overdue}<span class="ml-1 text-xs font-bold text-red-700">· sudah lewat</span>{/if}
+                            </td>
+                            <td class="px-5 py-3">
+                                <span class="label-tag inline-flex rounded-md px-2 py-1 text-[10px] {articleStatusClasses[intern.article_status]}">
+                                    {intern.article_status_label}
+                                </span>
+                            </td>
+                        </tr>
+                    {/each}
+                </tbody>
+            </table>
+        </div>
     </section>
 {/if}
 

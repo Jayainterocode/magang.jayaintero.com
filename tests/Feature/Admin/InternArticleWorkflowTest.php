@@ -177,3 +177,34 @@ test('the intern dashboard lists only their own articles and no content stats', 
             ->where('contentStats', null)
             ->has('myPosts', 1));
 });
+
+test('the dashboard shows which interns still owe an article', function () {
+    $this->intern->delete();
+
+    $overdue = User::factory()->intern()->create(['name' => 'Andi Belum', 'internship_ends_on' => now()->subDay()->toDateString()]);
+    $done = User::factory()->intern()->create(['name' => 'Budi Selesai', 'internship_ends_on' => now()->subWeek()->toDateString()]);
+    Post::factory()->create(['user_id' => $done->id]);
+    Post::factory()->draft()->create(['user_id' => $done->id]);
+    $ongoing = User::factory()->intern()->create(['name' => 'Citra Draf', 'internship_ends_on' => now()->addMonth()->toDateString()]);
+    Post::factory()->draft()->create(['user_id' => $ongoing->id]);
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('internReport', 3)
+            ->where('internReport.0.name', 'Andi Belum')
+            ->where('internReport.0.article_status', 'none')
+            ->where('internReport.0.is_overdue', true)
+            ->where('internReport.1.name', 'Budi Selesai')
+            ->where('internReport.1.article_status', 'published')
+            ->where('internReport.1.is_overdue', false)
+            ->where('internReport.2.name', 'Citra Draf')
+            ->where('internReport.2.article_status', 'draft')
+            ->where('internReport.2.is_overdue', false));
+});
+
+test('interns do not receive the documentation report', function () {
+    $this->actingAs($this->intern)
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('internReport', null));
+});
