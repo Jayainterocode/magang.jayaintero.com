@@ -6,11 +6,11 @@
     import { Link, page } from '@inertiajs/svelte';
     import ApplicationStatusBadge from '../../Components/Admin/ApplicationStatusBadge.svelte';
 
-    let { contentStats, applicationStats } = $props();
+    let { contentStats, applicationStats, myPosts } = $props();
 
     const user = $derived(page.props.auth.user);
 
-    const contentCards = $derived([
+    const contentCards = $derived(contentStats === null ? [] : [
         { label: 'Program buka', value: contentStats.open_programs, note: `dari ${contentStats.published_programs} program tayang` },
         { label: 'Artikel terbit', value: contentStats.published_posts },
         { label: 'FAQ tayang', value: contentStats.faqs },
@@ -95,6 +95,33 @@
     </section>
 {/if}
 
+{#if myPosts}
+    <section class="mt-8 max-w-3xl rounded-card border border-line bg-white p-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h2 class="label-tag text-primary">Artikel saya</h2>
+                <p class="mt-2 text-sm text-muted">
+                    Sebelum masa magang selesai, tulis satu artikel tentang pengalamanmu: tugas, proyek, dan pelajaran yang kamu dapat. Admin akan mereview sebelum artikel tayang.
+                </p>
+            </div>
+            <Link href="/admin/posts/create" class="btn-primary py-2.5">Tulis artikel</Link>
+        </div>
+        {#if myPosts.length === 0}
+            <p class="mt-6 rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">Kamu belum menulis artikel.</p>
+        {:else}
+            <ul class="mt-4 divide-y divide-line">
+                {#each myPosts as post (post.id)}
+                    <li class="flex items-center justify-between gap-4 py-3">
+                        <span class="min-w-0 truncate font-bold text-ink">{post.title}</span>
+                        <span class="label-tag shrink-0 rounded-md bg-surface px-2 py-1 text-[10px] text-muted">{post.status_label}</span>
+                    </li>
+                {/each}
+            </ul>
+        {/if}
+    </section>
+{/if}
+
+{#if contentStats}
 <section class="mt-10">
     <h2 class="label-tag text-muted">Konten website</h2>
     <dl class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -107,3 +134,4 @@
         {/each}
     </dl>
 </section>
+{/if}

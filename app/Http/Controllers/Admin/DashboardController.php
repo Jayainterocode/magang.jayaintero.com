@@ -9,6 +9,7 @@ use App\Models\Faq;
 use App\Models\GalleryItem;
 use App\Models\Post;
 use App\Models\Program;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,18 +18,46 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $publishedPrograms = Program::query()->published()->withAcceptedCount()->get();
+        $user = $request->user();
 
         return Inertia::render('Admin/Dashboard', [
-            'contentStats' => [
-                'open_programs' => $publishedPrograms->filter->isAcceptingApplications()->count(),
-                'published_programs' => $publishedPrograms->count(),
-                'published_posts' => Post::query()->published()->count(),
-                'faqs' => Faq::query()->published()->count(),
-                'gallery_items' => GalleryItem::query()->count(),
-            ],
-            'applicationStats' => $request->user()->can('manage-recruitment') ? $this->applicationStats() : null,
+            'contentStats' => $user->can('manage-content') ? $this->contentStats() : null,
+            'applicationStats' => $user->can('manage-recruitment') ? $this->applicationStats() : null,
+            'myPosts' => $user->isIntern() ? $this->postsBy($user) : null,
         ]);
+    }
+
+    /**
+     * @return array{open_programs: int, published_programs: int, published_posts: int, faqs: int, gallery_items: int}
+     */
+    private function contentStats(): array
+    {
+        $publishedPrograms = Program::query()->published()->withAcceptedCount()->get();
+
+        return [
+            'open_programs' => $publishedPrograms->filter->isAcceptingApplications()->count(),
+            'published_programs' => $publishedPrograms->count(),
+            'published_posts' => Post::query()->published()->count(),
+            'faqs' => Faq::query()->published()->count(),
+            'gallery_items' => GalleryItem::query()->count(),
+        ];
+    }
+
+    /**
+     * @return list<array{id: int, title: string, status: string, status_label: string}>
+     */
+    private function postsBy(User $user): array
+    {
+        return $user->posts()
+            ->latest()
+            ->get()
+            ->map(fn (Post $post): array => [
+                'id' => $post->id,
+                'title' => $post->title,
+                'status' => $post->status()->value,
+                'status_label' => $post->status()->label(),
+            ])
+            ->all();
     }
 
     /**

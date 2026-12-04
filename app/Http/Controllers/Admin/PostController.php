@@ -46,10 +46,15 @@ class PostController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $isIntern = $request->user()->isIntern();
+
         return Inertia::render('Admin/Posts/Form', [
             'post' => null,
+            'canPublish' => $request->user()->can('publish', Post::class),
+            'articleTemplate' => $isIntern ? self::articleTemplate() : null,
+            'defaultCategory' => $isIntern ? 'Cerita Magang' : '',
         ]);
     }
 
@@ -65,11 +70,14 @@ class PostController extends Controller
         return to_route('admin.posts.index')->with('status', 'Artikel berhasil ditambahkan.');
     }
 
-    public function edit(Post $post): Response
+    public function edit(Request $request, Post $post): Response
     {
         Gate::authorize('update', $post);
 
         return Inertia::render('Admin/Posts/Form', [
+            'canPublish' => $request->user()->can('publish', Post::class),
+            'articleTemplate' => null,
+            'defaultCategory' => '',
             'post' => [
                 ...$post->only('id', 'title', 'slug', 'category', 'excerpt', 'body', 'cover_image_alt', 'review_note'),
                 'cover_image_url' => $post->coverImageUrl(),
@@ -107,6 +115,30 @@ class PostController extends Controller
         $post->delete();
 
         return to_route('admin.posts.index')->with('status', 'Artikel dihapus.');
+    }
+
+    /**
+     * Starting outline for an intern's end-of-internship article.
+     */
+    public static function articleTemplate(): string
+    {
+        return <<<'MARKDOWN'
+            ## Tentang saya
+            Nama, sekolah/kampus, jurusan, dan program magang yang diikuti.
+
+            ## Divisi dan tugas sehari-hari
+            Apa yang dikerjakan setiap hari, dengan siapa, dan alat apa yang dipakai.
+
+            ## Proyek yang saya kerjakan
+            Ceritakan 1–3 proyek nyata: lokasi, apa masalahnya, apa peranmu, hasilnya.
+
+            ## Yang saya pelajari
+            Keterampilan teknis dan non-teknis yang didapat.
+
+            ## Tantangan dan cara mengatasinya
+
+            ## Tips untuk calon peserta magang
+            MARKDOWN;
     }
 
     /**

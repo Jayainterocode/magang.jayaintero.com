@@ -149,3 +149,31 @@ test('the cover image alt text is saved', function () {
 
     expect(Post::sole()->cover_image_alt)->toBe('Peserta memasang plafon gypsum');
 });
+
+test('interns get the article template and cannot publish from the form', function () {
+    $this->actingAs($this->intern)
+        ->get(route('admin.posts.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Posts/Form')
+            ->where('canPublish', false)
+            ->where('articleTemplate', fn (string $template) => str_contains($template, '## Tentang saya')));
+});
+
+test('editors do not get the article template', function () {
+    $this->actingAs($this->editor)
+        ->get(route('admin.posts.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('canPublish', true)
+            ->where('articleTemplate', null));
+});
+
+test('the intern dashboard lists only their own articles and no content stats', function () {
+    Post::factory()->draft()->create(['user_id' => $this->intern->id]);
+    Post::factory()->create(['user_id' => $this->editor->id]);
+
+    $this->actingAs($this->intern)
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('contentStats', null)
+            ->has('myPosts', 1));
+});
