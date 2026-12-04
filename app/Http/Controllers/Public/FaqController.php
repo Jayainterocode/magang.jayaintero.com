@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\Faq;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -14,7 +15,10 @@ class FaqController extends Controller
     {
         return Inertia::render('Public/Faq', [
             'faqs' => self::published(),
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'FAQ',
+            description: 'Pertanyaan yang sering diajukan tentang magang di Jaya Intero: syarat, durasi, dan cara mendaftar.',
+        ));
     }
 
     /**

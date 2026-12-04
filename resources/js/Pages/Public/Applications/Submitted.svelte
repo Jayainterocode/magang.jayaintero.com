@@ -21,7 +21,6 @@
 
 <svelte:head>
     <title>Lamaran terkirim · Magang Jaya Intero</title>
-    <meta name="robots" content="noindex" />
 </svelte:head>
 
 <section class="bg-brand-gradient text-white">

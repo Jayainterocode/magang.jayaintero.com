@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\Page;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -20,6 +21,6 @@ class PageController extends Controller
                 'intro' => $page->intro,
                 'body_html' => Str::safeMarkdown($page->body),
             ],
-        ]);
+        ])->withViewData('seo', new SeoMeta(title: $page->title, description: (string) ($page->intro ?: $page->body)));
     }
 }

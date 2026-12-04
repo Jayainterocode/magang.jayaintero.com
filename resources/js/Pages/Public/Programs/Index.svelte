@@ -19,7 +19,6 @@
 
 <svelte:head>
     <title>Program Magang · Magang Jaya Intero</title>
-    <meta name="description" content="Daftar program magang Jaya Intero untuk siswa SMK dan mahasiswa." />
 </svelte:head>
 
 <PageHero label="#ProgramMagang" title="Program magang" intro="Pilih program sesuai jurusan dan jenjang pendidikanmu." />

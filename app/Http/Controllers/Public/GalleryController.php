@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\GalleryItem;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -13,7 +14,10 @@ class GalleryController extends Controller
     {
         return Inertia::render('Public/Gallery', [
             'items' => self::items(),
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Galeri',
+            description: 'Foto kegiatan peserta magang dan proyek renovasi serta interior Jaya Intero.',
+        ));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Seo\SeoMeta;
 use App\Models\Post;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -21,7 +22,10 @@ class PostController extends Controller
 
         return Inertia::render('Public/Posts/Index', [
             'posts' => $posts,
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: $posts->currentPage() > 1 ? "Artikel — Halaman {$posts->currentPage()}" : 'Artikel',
+            description: 'Kabar, pengumuman, dan cerita pengalaman peserta magang di Jaya Intero.',
+        ));
     }
 
     public function show(Post $post): Response
@@ -35,7 +39,7 @@ class PostController extends Controller
                 ...$this->card($post),
                 'body_html' => Str::safeMarkdown($post->body),
             ],
-        ]);
+        ])->withViewData('seo', SeoMeta::forPost($post));
     }
 
     /**

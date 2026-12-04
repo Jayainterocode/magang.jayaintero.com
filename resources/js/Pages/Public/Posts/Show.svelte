@@ -10,10 +10,6 @@
 
 <svelte:head>
     <title>{post.title} · Magang Jaya Intero</title>
-    <meta name="description" content={post.excerpt} />
-    <meta property="og:title" content={post.title} />
-    <meta property="og:description" content={post.excerpt} />
-    {#if post.cover_image_url}<meta property="og:image" content={post.cover_image_url} />{/if}
 </svelte:head>
 
 <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">

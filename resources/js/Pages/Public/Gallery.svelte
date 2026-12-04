@@ -10,7 +10,6 @@
 
 <svelte:head>
     <title>Galeri · Magang Jaya Intero</title>
-    <meta name="description" content="Foto kegiatan peserta magang dan proyek Jaya Intero." />
 </svelte:head>
 
 <PageHero label="#Galeri" title="Galeri kegiatan" />

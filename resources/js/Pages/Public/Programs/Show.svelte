@@ -13,7 +13,6 @@
 
 <svelte:head>
     <title>{program.title} · Magang Jaya Intero</title>
-    <meta name="description" content={program.summary} />
 </svelte:head>
 
 <PageHero label={program.division} title={program.title} intro={program.summary}>

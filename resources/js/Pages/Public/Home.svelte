@@ -20,10 +20,6 @@
 
 <svelte:head>
     <title>Program Magang Jaya Intero</title>
-    <meta
-        name="description"
-        content="Info dan pendaftaran magang Jaya Intero untuk siswa SMK dan mahasiswa: renovasi, interior, dan material bangunan di Medan."
-    />
 </svelte:head>
 
 <section class="bg-brand-gradient text-white">
