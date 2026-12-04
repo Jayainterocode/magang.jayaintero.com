@@ -53,6 +53,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->name('applications.documents.show');
 
             Route::resource('programs', Admin\ProgramController::class)->except('show');
+            Route::resource('users', Admin\UserController::class)->except('show');
             Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         });

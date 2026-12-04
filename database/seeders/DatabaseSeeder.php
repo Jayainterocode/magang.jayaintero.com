@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Faq;
 use App\Models\Post;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,7 +17,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Local development data only; both accounts use the factory password "password".
+     * Local development data only; every account uses the factory password "password".
      */
     public function run(): void
     {
@@ -38,6 +40,14 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PageSeeder::class,
             ProgramSeeder::class,
+        ]);
+
+        User::factory()->create([
+            'name' => 'Peserta Magang',
+            'email' => 'peserta@magang.test',
+            'role' => UserRole::Intern,
+            'program_id' => Program::query()->value('id'),
+            'internship_ends_on' => now()->addMonth()->toDateString(),
         ]);
 
         Faq::factory()->count(6)->create();
