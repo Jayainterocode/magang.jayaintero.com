@@ -28,6 +28,7 @@ class HomeController extends Controller
 
         $latestPosts = Post::query()
             ->published()
+            ->with('author.program:id,title')
             ->latest('published_at')
             ->limit(3)
             ->get()

@@ -14,6 +14,7 @@ class PostController extends Controller
     {
         $posts = Post::query()
             ->published()
+            ->with('author.program:id,title')
             ->latest('published_at')
             ->paginate(9)
             ->through(fn (Post $post): array => $this->card($post));
@@ -27,6 +28,8 @@ class PostController extends Controller
     {
         abort_unless($post->isPublished(), 404);
 
+        $post->load('author.program:id,title');
+
         return Inertia::render('Public/Posts/Show', [
             'post' => [
                 ...$this->card($post),
@@ -36,17 +39,26 @@ class PostController extends Controller
     }
 
     /**
-     * @return array{title: string, slug: string, category: string, excerpt: string, cover_image_url: ?string, published_at: ?string}
+     * @return array{title: string, slug: string, category: string, excerpt: string, cover_image_url: ?string, cover_image_alt: ?string, published_at: ?string, author: ?array{name: string, role_label: string}}
      */
     public static function card(Post $post): array
     {
+        $author = $post->author;
+
         return [
             'title' => $post->title,
             'slug' => $post->slug,
             'category' => $post->category,
             'excerpt' => $post->excerpt,
             'cover_image_url' => $post->coverImageUrl(),
+            'cover_image_alt' => $post->cover_image_alt,
             'published_at' => $post->published_at?->translatedFormat('j F Y'),
+            'author' => $author === null ? null : [
+                'name' => $author->name,
+                'role_label' => $author->isIntern()
+                    ? trim('Peserta magang · '.$author->program?->title, ' ·')
+                    : 'Tim Jaya Intero',
+            ],
         ];
     }
 }

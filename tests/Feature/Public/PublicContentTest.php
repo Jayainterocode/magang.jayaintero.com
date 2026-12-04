@@ -5,6 +5,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
 use App\Models\Setting;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the program list shows published programs only', function () {
@@ -99,4 +100,23 @@ test('the gallery page renders', function () {
     $this->get(route('gallery'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Public/Gallery')->has('items', 0));
+});
+
+test('published intern articles show the author and program', function () {
+    $intern = User::factory()->intern()->create(['name' => 'Rina Peserta']);
+    $post = Post::factory()->create(['user_id' => $intern->id, 'cover_image_alt' => 'Rina memasang plafon']);
+
+    $this->get(route('posts.show', $post))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('post.author.name', 'Rina Peserta')
+            ->where('post.author.role_label', 'Peserta magang · '.$intern->program->title)
+            ->where('post.cover_image_alt', 'Rina memasang plafon'));
+});
+
+test('staff articles are credited to the team', function () {
+    $post = Post::factory()->create(['user_id' => User::factory()]);
+
+    $this->get(route('posts.show', $post))
+        ->assertInertia(fn (Assert $page) => $page->where('post.author.role_label', 'Tim Jaya Intero'));
 });
