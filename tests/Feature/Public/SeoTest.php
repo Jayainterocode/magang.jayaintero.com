@@ -111,3 +111,35 @@ test('open programs emit a job posting and closed ones do not', function () {
         ->and($posting['hiringOrganization']['name'])->toBe('Jaya Intero')
         ->and(jsonLdOfType($this->get(route('programs.show', $closed))->getContent(), 'JobPosting'))->toBeNull();
 });
+
+test('breadcrumbs stay complete when an article shares a label with the trail', function () {
+    $post = Post::factory()->create(['title' => 'Artikel']);
+
+    $trail = jsonLdOfType($this->get(route('posts.show', $post))->getContent(), 'BreadcrumbList')['itemListElement'];
+
+    expect($trail)->toHaveCount(3)
+        ->and($trail[2]['item'])->toBe(route('posts.show', $post));
+});
+
+test('articles without a cover leave the image out of the json-ld', function () {
+    $post = Post::factory()->create(['cover_image' => null]);
+
+    expect(jsonLdOfType($this->get(route('posts.show', $post))->getContent(), 'BlogPosting'))->not->toHaveKey('image');
+});
+
+test('non-paginated pages ignore a page parameter in the canonical', function () {
+    $this->get('/faq?page=3')->assertSee('<link rel="canonical" href="'.route('faq').'">', false);
+});
+
+test('an article list page past the last page is a 404', function () {
+    Post::factory()->count(2)->create();
+
+    $this->get('/artikel?page=5')->assertNotFound();
+});
+
+test('descriptions are plain text without markdown or double-escaped entities', function () {
+    $post = Post::factory()->create(['excerpt' => '**Renovasi** dapur & kamar mandi']);
+
+    $this->get(route('posts.show', $post))
+        ->assertSee('<meta name="description" content="Renovasi dapur &amp; kamar mandi">', false);
+});

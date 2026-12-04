@@ -20,9 +20,9 @@
 
 <PageHeader label="Artikel" title={isEditing ? `Ubah: ${post.title}` : 'Tulis artikel'} />
 
-{#if !canPublish && needsRevision && post.review_note}
+{#if needsRevision && post.review_note}
     <div class="mt-6 max-w-3xl rounded-xl border border-accent bg-accent/20 px-4 py-3 text-sm text-primary-dark" role="status">
-        <p class="font-bold">Catatan revisi dari admin</p>
+        <p class="font-bold">{canPublish ? 'Catatan revisi sebelumnya' : 'Catatan revisi dari admin'}</p>
         <p class="mt-1 whitespace-pre-line">{post.review_note}</p>
     </div>
 {/if}

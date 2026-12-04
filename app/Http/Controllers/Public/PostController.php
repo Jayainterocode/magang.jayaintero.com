@@ -20,10 +20,13 @@ class PostController extends Controller
             ->paginate(9)
             ->through(fn (Post $post): array => $this->card($post));
 
+        abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);
+
         return Inertia::render('Public/Posts/Index', [
             'posts' => $posts,
         ])->withViewData('seo', new SeoMeta(
             title: $posts->currentPage() > 1 ? "Artikel — Halaman {$posts->currentPage()}" : 'Artikel',
+            page: $posts->currentPage(),
             description: 'Kabar, pengumuman, dan cerita pengalaman peserta magang di Jaya Intero.',
         ));
     }
@@ -59,9 +62,11 @@ class PostController extends Controller
             'published_at' => $post->published_at?->translatedFormat('j F Y'),
             'author' => $author === null ? null : [
                 'name' => $author->name,
-                'role_label' => $author->isIntern()
-                    ? trim('Peserta magang · '.$author->program?->title, ' ·')
-                    : 'Tim Jaya Intero',
+                'role_label' => match (true) {
+                    ! $author->isIntern() => 'Tim Jaya Intero',
+                    $author->program !== null => "Peserta magang · {$author->program->title}",
+                    default => 'Peserta magang',
+                },
             ],
         ];
     }

@@ -111,3 +111,38 @@ test('deleting an intern keeps their published articles', function () {
     expect(User::find($intern->id))->toBeNull()
         ->and($post->fresh()->user_id)->toBeNull();
 });
+
+test('the last admin cannot lose the admin role', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.users.update', $this->admin), [
+            'name' => $this->admin->name,
+            'email' => $this->admin->email,
+            'role' => 'editor',
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect($this->admin->fresh()->role)->toBe(UserRole::Admin);
+});
+
+test('an admin can be demoted while another admin remains', function () {
+    $otherAdmin = User::factory()->admin()->create();
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.users.update', $otherAdmin), [
+            'name' => $otherAdmin->name,
+            'email' => $otherAdmin->email,
+            'role' => 'editor',
+        ])
+        ->assertRedirect(route('admin.users.index'));
+
+    expect($otherAdmin->fresh()->role)->toBe(UserRole::Editor);
+});
+
+test('the last remaining admin cannot be deleted by another route', function () {
+    $otherAdmin = User::factory()->admin()->create();
+
+    $this->actingAs($otherAdmin)->delete(route('admin.users.destroy', $this->admin))->assertRedirect(route('admin.users.index'));
+    $this->actingAs($otherAdmin)->delete(route('admin.users.destroy', $otherAdmin))->assertForbidden();
+
+    expect(User::where('role', UserRole::Admin)->count())->toBe(1);
+});

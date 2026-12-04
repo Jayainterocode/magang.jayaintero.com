@@ -2,14 +2,21 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Post;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PostRequest extends FormRequest
 {
+    /**
+     * Updates are checked against PostPolicy before validation runs, so an intern
+     * gets a 403 on someone else's article whatever they send.
+     */
     public function authorize(): bool
     {
-        return true;
+        $post = $this->route('post');
+
+        return $post instanceof Post ? $this->user()->can('update', $post) : true;
     }
 
     /**

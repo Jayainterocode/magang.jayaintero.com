@@ -120,3 +120,12 @@ test('staff articles are credited to the team', function () {
     $this->get(route('posts.show', $post))
         ->assertInertia(fn (Assert $page) => $page->where('post.author.role_label', 'Tim Jaya Intero'));
 });
+
+test('the intern byline keeps the full program title', function () {
+    $program = Program::factory()->create(['title' => 'Magang Desain ÷']);
+    $intern = User::factory()->intern()->create(['program_id' => $program->id]);
+    $post = Post::factory()->create(['user_id' => $intern->id]);
+
+    $this->get(route('posts.show', $post))
+        ->assertInertia(fn (Assert $page) => $page->where('post.author.role_label', 'Peserta magang · Magang Desain ÷'));
+});

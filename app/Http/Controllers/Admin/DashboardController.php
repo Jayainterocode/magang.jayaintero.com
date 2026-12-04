@@ -73,7 +73,7 @@ class DashboardController extends Controller
                     'internship_ends_on' => $intern->internship_ends_on?->translatedFormat('j M Y'),
                     'article_status' => $bestStatus?->value ?? 'none',
                     'article_status_label' => $bestStatus?->label() ?? 'Belum menulis',
-                    'is_overdue' => $intern->internship_ends_on?->isPast() === true && $bestStatus !== PostStatus::Published,
+                    'is_overdue' => $intern->internship_ends_on?->lt(today()) === true && $bestStatus !== PostStatus::Published,
                 ];
             })
             ->sortBy([

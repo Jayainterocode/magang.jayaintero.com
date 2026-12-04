@@ -29,6 +29,7 @@ final readonly class SeoMeta
         public string $type = 'website',
         public bool $indexable = true,
         public array $jsonLd = [],
+        public int $page = 1,
     ) {
         $this->description = self::plainText($description, 160);
     }
@@ -49,7 +50,7 @@ final readonly class SeoMeta
                     '@type' => 'BlogPosting',
                     'headline' => Str::limit($post->title, 107),
                     'description' => self::plainText($post->excerpt, 300),
-                    'image' => array_values(array_filter([$post->coverImageUrl()])),
+                    ...($post->coverImageUrl() ? ['image' => [$post->coverImageUrl()]] : []),
                     'datePublished' => $post->published_at?->toIso8601String(),
                     'dateModified' => $post->updated_at?->toIso8601String(),
                     'author' => $author === null
@@ -59,9 +60,9 @@ final readonly class SeoMeta
                     'mainEntityOfPage' => $canonical,
                 ],
                 self::breadcrumbs([
-                    'Beranda' => route('home'),
-                    'Artikel' => route('posts.index'),
-                    $post->title => $canonical,
+                    ['Beranda', route('home')],
+                    ['Artikel', route('posts.index')],
+                    [$post->title, $canonical],
                 ]),
             ],
         );
@@ -71,9 +72,9 @@ final readonly class SeoMeta
     {
         $jsonLd = [
             self::breadcrumbs([
-                'Beranda' => route('home'),
-                'Program' => route('programs.index'),
-                $program->title => route('programs.show', $program),
+                ['Beranda', route('home')],
+                ['Program', route('programs.index')],
+                [$program->title, route('programs.show', $program)],
             ]),
         ];
 
@@ -148,14 +149,12 @@ final readonly class SeoMeta
     }
 
     /**
-     * The current URL without query strings, except a page number above one,
-     * so paginated lists stay distinct while tracking parameters collapse.
+     * The current URL without query strings. Paginated lists pass their page
+     * number, so page two and beyond stay distinct while tracking parameters collapse.
      */
     public function canonicalUrl(): string
     {
-        $page = request()->integer('page');
-
-        return url()->current().($page > 1 ? "?page={$page}" : '');
+        return url()->current().($this->page > 1 ? "?page={$this->page}" : '');
     }
 
     public function robots(): string
@@ -169,24 +168,27 @@ final readonly class SeoMeta
     }
 
     /**
-     * @param  array<string, string>  $trail  label => URL
+     * @param  list<array{0: string, 1: string}>  $trail  [label, URL] pairs, outermost first
      * @return array<string, mixed>
      */
     private static function breadcrumbs(array $trail): array
     {
-        $position = 0;
-
         return [
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
-            'itemListElement' => array_map(function (string $label, string $url) use (&$position): array {
-                return ['@type' => 'ListItem', 'position' => ++$position, 'name' => $label, 'item' => $url];
-            }, array_keys($trail), array_values($trail)),
+            'itemListElement' => array_map(
+                fn (array $crumb, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $crumb[0], 'item' => $crumb[1]],
+                $trail,
+                array_keys($trail),
+            ),
         ];
     }
 
+    /**
+     * Admin-written text may be Markdown; render it first so no `##` or `**` reaches the snippet.
+     */
     private static function plainText(?string $text, int $maxLength): string
     {
-        return Str::limit(Str::squish(strip_tags((string) $text)), $maxLength - 1, '…');
+        return Str::limit(Str::squish(html_entity_decode(strip_tags(Str::safeMarkdown($text)), ENT_QUOTES | ENT_HTML5)), $maxLength - 1, '…');
     }
 }

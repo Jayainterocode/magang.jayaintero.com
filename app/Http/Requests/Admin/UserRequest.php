@@ -3,10 +3,13 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use App\Models\User;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Validator;
 
 class UserRequest extends FormRequest
 {
@@ -34,6 +37,29 @@ class UserRequest extends FormRequest
             'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
             'program_id' => ['nullable', 'required_if:role,'.UserRole::Intern->value, 'integer', 'exists:programs,id'],
             'internship_ends_on' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * Keeps at least one admin, so recruitment and user management stay reachable.
+     *
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $user = $this->route('user');
+
+                $isDemotingLastAdmin = $user instanceof User
+                    && $user->isAdmin()
+                    && $this->input('role') !== UserRole::Admin->value
+                    && User::query()->where('role', UserRole::Admin)->count() === 1;
+
+                if ($isDemotingLastAdmin) {
+                    $validator->errors()->add('role', 'Harus ada minimal satu admin. Jadikan akun lain admin terlebih dahulu.');
+                }
+            },
         ];
     }
 

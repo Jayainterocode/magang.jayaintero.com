@@ -208,3 +208,17 @@ test('interns do not receive the documentation report', function () {
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('internReport', null));
 });
+
+test('an intern gets 403, not validation errors, on someone else\'s article', function () {
+    $post = Post::factory()->draft()->create(['user_id' => User::factory()->intern()]);
+
+    $this->actingAs($this->intern)->put(route('admin.posts.update', $post), [])->assertForbidden();
+});
+
+test('an intern is not overdue on the last day of their internship', function () {
+    $this->intern->update(['internship_ends_on' => today()->toDateString()]);
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('internReport.0.is_overdue', false));
+});
