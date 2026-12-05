@@ -67,3 +67,14 @@ test('custom html reaches the about page, articles and the application form', fu
     $this->get(route('applications.create'))
         ->assertInertia(fn (Assert $page) => $page->where('customHtml', '<iframe id="daftar"></iframe>'));
 });
+
+test('custom html reaches the public program page', function () {
+    $program = Program::factory()->create(['custom_html' => '<section id="seo-program"></section>']);
+
+    $this->get(route('programs.show', $program))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Public/Programs/Show')
+            ->where('program.custom_html', '<section id="seo-program"></section>')
+        );
+});

@@ -39,6 +39,7 @@ class ProgramController extends Controller
                 ...$program->toCardArray(),
                 'description_html' => Str::safeMarkdown($program->description),
                 'qualifications_html' => Str::safeMarkdown($program->qualifications),
+                'custom_html' => $program->custom_html,
             ],
         ])->withViewData('seo', SeoMeta::forProgram($program));
     }

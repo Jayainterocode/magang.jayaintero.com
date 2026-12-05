@@ -53,7 +53,7 @@ class ProgramController extends Controller
     {
         return Inertia::render('Admin/Programs/Form', [
             'program' => [
-                ...$program->only('id', 'title', 'slug', 'division', 'summary', 'description', 'qualifications', 'duration_months', 'quota', 'is_published'),
+                ...$program->only('id', 'title', 'slug', 'division', 'summary', 'description', 'qualifications', 'custom_html', 'duration_months', 'quota', 'is_published'),
                 'education_levels' => $program->education_levels->map->value->values(),
                 'opens_at' => $program->opens_at?->toDateString(),
                 'closes_at' => $program->closes_at?->toDateString(),
