@@ -5,6 +5,7 @@
 <script>
     import { Link, page } from '@inertiajs/svelte';
     import PageHero from '../../../Components/Public/PageHero.svelte';
+    import CustomHtml from '../../../Components/Public/CustomHtml.svelte';
 
     let { program } = $props();
 
@@ -32,6 +33,8 @@
 
         <h2 class="mt-12 text-xl font-extrabold text-primary uppercase">Kualifikasi</h2>
         <div class="rich-text mt-4">{@html program.qualifications_html}</div>
+
+        <CustomHtml html={program.custom_html} class="mt-12" />
     </div>
 
     <aside class="h-fit rounded-card border border-line bg-surface p-6 lg:sticky lg:top-24">

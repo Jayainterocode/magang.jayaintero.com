@@ -153,3 +153,29 @@ test('the edit form knows whether a program has a deadline', function () {
         ->get(route('admin.programs.edit', $program))
         ->assertInertia(fn (Assert $page) => $page->where('program.has_deadline', false));
 });
+
+test('admins can add custom html to a program', function () {
+    $html = '<section class="seo"><h2>Gaji dan fasilitas</h2></section><script type="application/ld+json">{}</script>';
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.programs.store'), validProgramData(['custom_html' => $html]))
+        ->assertRedirect(route('admin.programs.index'));
+
+    $program = Program::sole();
+
+    expect($program->custom_html)->toBe($html);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.programs.edit', $program))
+        ->assertInertia(fn (Assert $page) => $page->where('program.custom_html', $html));
+});
+
+test('updating a program without custom html clears it', function () {
+    $program = Program::factory()->create(['custom_html' => '<p>lama</p>']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.programs.update', $program), validProgramData(['custom_html' => '']))
+        ->assertRedirect(route('admin.programs.index'));
+
+    expect($program->fresh()->custom_html)->toBeNull();
+});

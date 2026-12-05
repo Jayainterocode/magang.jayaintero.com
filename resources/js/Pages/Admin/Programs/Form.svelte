@@ -6,6 +6,7 @@
     import { Form, Link } from '@inertiajs/svelte';
     import PageHeader from '../../../Components/Admin/PageHeader.svelte';
     import Field from '../../../Components/Admin/Field.svelte';
+    import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
     let { program, educationLevels } = $props();
 
@@ -67,6 +68,12 @@
         <Field label="Kualifikasi" id="qualifications" error={errors.qualifications} hint="Tulis sebagai daftar, satu baris diawali tanda -">
             <textarea id="qualifications" name="qualifications" rows="5" class="field-input font-mono text-[13px]" required value={program?.qualifications ?? ''}></textarea>
         </Field>
+
+        <CustomHtmlField
+            value={program?.custom_html}
+            error={errors.custom_html}
+            hint="Tampil di halaman program, di bawah Kualifikasi. Untuk tim SEO: blok konten tambahan, tabel, FAQ, video, atau embed lain. Boleh berisi <iframe>, <style>, dan <script>."
+        />
 
         <div class="grid gap-6 sm:grid-cols-2">
             <Field label="Durasi (bulan)" id="duration_months" error={errors.duration_months}>

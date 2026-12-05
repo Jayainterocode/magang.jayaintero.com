@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'title', 'slug', 'division', 'education_levels', 'summary', 'description',
-    'qualifications', 'duration_months', 'quota', 'opens_at', 'closes_at', 'is_published',
+    'qualifications', 'custom_html', 'duration_months', 'quota', 'opens_at', 'closes_at', 'is_published',
 ])]
 class Program extends Model
 {
