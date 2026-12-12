@@ -42,7 +42,7 @@
             <div>
                 <dt class="label-tag text-muted">Penyelenggara</dt>
                 <dd class="mt-1 font-bold text-ink">
-                    Jaya Intero{#if program.partner}<span class="font-semibold text-muted"> bersama </span><Link href="/mitra" class="text-primary hover:underline">{program.partner}</Link>{/if}
+                    Jaya Intero{#if program.partner}{' '}<span class="font-semibold text-muted">bersama</span>{' '}<Link href="/mitra" class="text-primary hover:underline">{program.partner}</Link>{/if}
                 </dd>
             </div>
             <div>

@@ -52,6 +52,44 @@ class Setting extends Model
     }
 
     /**
+     * Navbar and footer content for the public layout.
+     *
+     * @return array{nav_items: list<array{label: string, url: string}>, nav_cta_label: ?string, nav_cta_url: ?string, footer_tagline: ?string, footer_links: list<array{label: string, url: string}>, footer_affiliation_title: ?string, footer_copyright: ?string}
+     */
+    public static function layout(): array
+    {
+        $values = static::values();
+
+        return [
+            'nav_items' => self::decodeLinks($values['nav_items']),
+            'nav_cta_label' => $values['nav_cta_label'],
+            'nav_cta_url' => $values['nav_cta_url'],
+            'footer_tagline' => $values['footer_tagline'],
+            'footer_links' => self::decodeLinks($values['footer_links']),
+            'footer_affiliation_title' => $values['footer_affiliation_title'],
+            'footer_copyright' => $values['footer_copyright'],
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string}>
+     */
+    private static function decodeLinks(?string $json): array
+    {
+        $links = json_decode((string) $json, true);
+
+        if (! is_array($links)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_map(fn (mixed $link): ?array => is_array($link) && isset($link['label'], $link['url'])
+                ? ['label' => (string) $link['label'], 'url' => (string) $link['url']]
+                : null, $links),
+        ));
+    }
+
+    /**
      * Public contact details shared with every page.
      *
      * @return array{instagram: ?string, whatsapp: ?string, whatsapp_link: ?string, youtube: ?string, address: ?string}

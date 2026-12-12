@@ -42,6 +42,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('faqs', Admin\FaqController::class)->except('show');
             Route::resource('gallery', Admin\GalleryItemController::class)->except('show');
             Route::resource('partners', Admin\PartnerController::class)->except('show');
+            Route::get('appearance', [Admin\AppearanceController::class, 'edit'])->name('appearance.edit');
+            Route::put('appearance', [Admin\AppearanceController::class, 'update'])->name('appearance.update');
             Route::get('pages', [Admin\PageController::class, 'index'])->name('pages.index');
             Route::get('pages/create', [Admin\CustomPageController::class, 'create'])->name('pages.create');
             Route::post('pages', [Admin\CustomPageController::class, 'store'])->name('pages.store');

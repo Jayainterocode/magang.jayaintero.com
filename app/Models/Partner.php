@@ -62,6 +62,27 @@ class Partner extends Model
     }
 
     /**
+     * Published collaborators for the "Berafiliasi dengan" block in the footer.
+     *
+     * @return list<array{id: int, name: string, logo_url: ?string, website_url: ?string}>
+     */
+    public static function affiliates(): array
+    {
+        return static::query()
+            ->published()
+            ->where('type', PartnerType::Collaborator)
+            ->ordered()
+            ->get()
+            ->map(fn (self $partner): array => [
+                'id' => $partner->id,
+                'name' => $partner->name,
+                'logo_url' => $partner->logoUrl(),
+                'website_url' => $partner->website_url,
+            ])
+            ->all();
+    }
+
+    /**
      * Published partners in display order, shaped for the public pages.
      *
      * @return list<array{id: int, name: string, type: string, type_label: string, description_html: ?string, logo_url: ?string, website_url: ?string}>

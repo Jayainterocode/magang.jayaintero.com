@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="96" viewBox="0 0 240 96" role="img" aria-label="Logo belum diunggah">
+  <rect x="1" y="1" width="238" height="94" rx="14" fill="#f3f6fb" stroke="#c7d3e6" stroke-width="2" stroke-dasharray="8 6"/>
+  <g fill="none" stroke="#8aa0c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="30" y="28" width="40" height="40" rx="8"/>
+    <circle cx="42" cy="40" r="4"/>
+    <path d="M30 60l12-11 9 8 7-6 12 11"/>
+  </g>
+  <text x="86" y="56" font-family="Montserrat, Arial, sans-serif" font-size="20" font-weight="800" fill="#4070b3">LOGO</text>
+</svg>

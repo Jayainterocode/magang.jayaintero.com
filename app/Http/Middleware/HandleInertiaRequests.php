@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Page;
+use App\Models\Partner;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -46,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'contact' => fn (): array => Setting::contact(),
             'menuPages' => fn (): array => Page::menuLinks(),
+            'layout' => fn (): array => [...Setting::layout(), 'affiliates' => Partner::affiliates()],
             'flash' => [
                 'status' => fn (): ?string => $request->session()->get('status'),
             ],
