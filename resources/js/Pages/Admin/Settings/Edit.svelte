@@ -8,16 +8,44 @@
     import Field from '../../../Components/Admin/Field.svelte';
     import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
-    let { settings } = $props();
+    let { settings, seoLinks } = $props();
+
+    let hasCopiedSitemap = $state(false);
+
+    async function copySitemapLink() {
+        await navigator.clipboard.writeText(seoLinks.sitemap);
+        hasCopiedSitemap = true;
+        setTimeout(() => (hasCopiedSitemap = false), 2000);
+    }
 </script>
 
 <svelte:head>
     <title>Pengaturan · Admin Magang Jaya Intero</title>
 </svelte:head>
 
-<PageHeader label="Situs" title="Pengaturan" description="Kontak di footer website dan status pendaftaran." />
+<PageHeader label="Situs" title="Pengaturan" description="Kontak di footer website, status pendaftaran, dan link untuk Google." />
 
-<Form action="/admin/settings" method="put" class="mt-8 max-w-2xl space-y-6 rounded-card border border-line bg-white p-6 sm:p-8">
+<section class="mt-8 max-w-2xl rounded-card border border-line bg-white p-6 sm:p-8" aria-labelledby="seo-links-title">
+    <p id="seo-links-title" class="label-tag text-primary">Sitemap untuk Google</p>
+    <p class="mt-2 text-sm text-muted">
+        Daftar semua halaman website yang bisa diindeks. Diperbarui otomatis setiap ada program, artikel, atau halaman baru.
+    </p>
+    <p class="mt-3 rounded-lg bg-surface px-3 py-2 font-mono text-sm break-all text-ink">{seoLinks.sitemap}</p>
+    <div class="mt-4 flex flex-wrap gap-3">
+        <a href={seoLinks.sitemap} target="_blank" rel="noopener" class="btn-primary py-2.5">Buka sitemap</a>
+        <button type="button" class="btn border border-line py-2.5 text-ink hover:border-primary" onclick={copySitemapLink}>
+            {hasCopiedSitemap ? 'Link tersalin' : 'Salin link sitemap'}
+        </button>
+        <a href={seoLinks.robots} target="_blank" rel="noopener" class="btn border border-line py-2.5 text-ink hover:border-primary">Buka robots.txt</a>
+    </div>
+    <p class="mt-4 text-xs text-muted">
+        Agar diindeks: buka
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="font-semibold text-primary hover:underline">Google Search Console</a>,
+        pilih properti situs ini, masuk menu <span class="font-semibold text-ink">Sitemaps</span>, lalu tempel link di atas dan klik Kirim.
+    </p>
+</section>
+
+<Form action="/admin/settings" method="put" class="mt-6 max-w-2xl space-y-6 rounded-card border border-line bg-white p-6 sm:p-8">
     {#snippet children({ errors, processing, recentlySuccessful })}
         <fieldset class="space-y-5">
             <legend class="label-tag text-primary">Kontak</legend>
