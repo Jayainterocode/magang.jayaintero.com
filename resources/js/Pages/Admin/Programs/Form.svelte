@@ -8,7 +8,7 @@
     import Field from '../../../Components/Admin/Field.svelte';
     import CustomHtmlField from '../../../Components/Admin/CustomHtmlField.svelte';
 
-    let { program, educationLevels } = $props();
+    let { program, educationLevels, partners } = $props();
 
     const isEditing = $derived(program !== null);
 
@@ -35,6 +35,20 @@
                 <input id="division" name="division" class="field-input" value={program?.division ?? ''} required maxlength="100" />
             </Field>
         </div>
+
+        <Field
+            label="Diselenggarakan bersama (opsional)"
+            id="partner_id"
+            error={errors.partner_id}
+            hint="Pilih mitra bila peserta program ini terdaftar atas nama mitra, misal CV Upper Digital Agency untuk RPL dan DKV. Kelola daftarnya di menu Mitra."
+        >
+            <select id="partner_id" name="partner_id" class="field-input">
+                <option value="" selected={!program?.partner_id}>Hanya Jaya Intero</option>
+                {#each partners as partner (partner.value)}
+                    <option value={partner.value} selected={program?.partner_id === partner.value}>{partner.label}</option>
+                {/each}
+            </select>
+        </Field>
 
         <fieldset>
             <legend class="field-label">Jenjang pendidikan</legend>

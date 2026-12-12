@@ -6,8 +6,9 @@
     import { Link } from '@inertiajs/svelte';
     import PageHero from '../../Components/Public/PageHero.svelte';
     import CustomHtml from '../../Components/Public/CustomHtml.svelte';
+    import PartnerList from '../../Components/Public/PartnerList.svelte';
 
-    let { page } = $props();
+    let { page, partners } = $props();
 </script>
 
 <svelte:head>
@@ -21,3 +22,14 @@
     <CustomHtml html={page.custom_html} class="mt-10" />
     <Link href="/program" class="btn-primary mt-12">Lihat program magang</Link>
 </section>
+
+{#if partners.length > 0}
+    <section class="bg-surface">
+        <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+            <h2 class="text-2xl font-extrabold text-primary uppercase sm:text-3xl">Kolaborasi & mitra</h2>
+            <div class="mt-8">
+                <PartnerList {partners} />
+            </div>
+        </div>
+    </section>
+{/if}

@@ -20,6 +20,10 @@ class SettingController extends Controller
                 ...array_intersect_key($values, array_flip(['contact_instagram', 'contact_whatsapp', 'contact_youtube', 'contact_address', 'application_custom_html'])),
                 'registration_open' => $values['registration_open'] === '1',
             ],
+            'seoLinks' => [
+                'sitemap' => route('sitemap'),
+                'robots' => route('robots'),
+            ],
         ]);
     }
 

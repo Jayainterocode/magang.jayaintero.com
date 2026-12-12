@@ -7,8 +7,9 @@
     import ProgramCard from '../../Components/Public/ProgramCard.svelte';
     import PostCard from '../../Components/Public/PostCard.svelte';
     import FaqList from '../../Components/Public/FaqList.svelte';
+    import PartnerList from '../../Components/Public/PartnerList.svelte';
 
-    let { hero, aboutHtml, programs, faqs, gallery, posts } = $props();
+    let { hero, aboutHtml, programs, faqs, gallery, posts, partners } = $props();
 
     const steps = [
         { title: 'Isi form lamaran', body: 'Lengkapi data diri, pendidikan, dan unggah CV serta surat pengantar.' },
@@ -102,6 +103,23 @@
                 <Link href="/tentang" class="mt-6 inline-block text-sm font-bold text-primary hover:underline">Tentang magang →</Link>
             </div>
             <div class="rich-text">{@html aboutHtml}</div>
+        </div>
+    </section>
+{/if}
+
+{#if partners.length > 0}
+    <section class="border-t border-line bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="label-tag text-primary">#KolaborasiMitra</p>
+                    <h2 class="mt-3 text-3xl font-extrabold text-primary uppercase sm:text-4xl">Kolaborasi & mitra</h2>
+                </div>
+                <Link href="/mitra" class="text-sm font-bold text-primary hover:underline">Semua mitra →</Link>
+            </div>
+            <div class="mt-10">
+                <PartnerList {partners} variant="compact" />
+            </div>
         </div>
     </section>
 {/if}

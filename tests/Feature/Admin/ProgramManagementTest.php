@@ -2,6 +2,7 @@
 
 use App\Enums\EducationLevel;
 use App\Models\Application;
+use App\Models\Partner;
 use App\Models\Program;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -178,4 +179,24 @@ test('updating a program without custom html clears it', function () {
         ->assertRedirect(route('admin.programs.index'));
 
     expect($program->fresh()->custom_html)->toBeNull();
+});
+
+test('admins can run a program together with a partner', function () {
+    $partner = Partner::factory()->collaborator()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.programs.store'), validProgramData(['partner_id' => $partner->id]))
+        ->assertRedirect(route('admin.programs.index'));
+
+    expect(Program::sole()->partner_id)->toBe($partner->id);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.programs.create'))
+        ->assertInertia(fn (Assert $page) => $page->where('partners.0.value', $partner->id));
+});
+
+test('a program partner must exist', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.programs.store'), validProgramData(['partner_id' => 999]))
+        ->assertSessionHasErrors('partner_id');
 });

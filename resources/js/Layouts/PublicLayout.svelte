@@ -7,26 +7,40 @@
     let isMenuOpen = $state(false);
 
     const contact = $derived(page.props.contact);
+    const layout = $derived(page.props.layout);
 
-    const fixedNavigation = [
-        { label: 'Program', href: '/program' },
-        { label: 'Tentang', href: '/tentang' },
-        { label: 'Artikel', href: '/artikel' },
-        { label: 'Galeri', href: '/galeri' },
-        { label: 'FAQ', href: '/faq' },
-        { label: 'Cek Status', href: '/cek-status' },
-    ];
+    // Menu from the admin "Navbar & Footer" screen, then CMS pages marked "Tampilkan di menu".
+    const navigation = $derived([
+        ...(layout?.nav_items ?? []),
+        ...(page.props.menuPages ?? []).map((menuPage) => ({ label: menuPage.title, url: menuPage.href })),
+    ]);
 
-    // Pages made in the admin CMS with "Tampilkan di menu" switched on.
-    const navigation = $derived([...fixedNavigation, ...(page.props.menuPages ?? []).map((menuPage) => ({ label: menuPage.title, href: menuPage.href }))]);
+    const hasCta = $derived(Boolean(layout?.nav_cta_label && layout?.nav_cta_url));
 
-    /** @param {string} href */
-    function isActive(href) {
+    /** @param {string} url */
+    function isExternal(url) {
+        return /^https?:\/\//i.test(url);
+    }
+
+    /** @param {string} url */
+    function isActive(url) {
+        if (isExternal(url)) {
+            return false;
+        }
+
         const path = page.url.split('?')[0];
 
-        return path === href || path.startsWith(`${href}/`);
+        return url === '/' ? path === '/' : path === url || path.startsWith(`${url}/`);
     }
 </script>
+
+{#snippet smartLink(url, className, label, onclick = undefined)}
+    {#if isExternal(url)}
+        <a href={url} class={className} target="_blank" rel="noopener" {onclick}>{label}</a>
+    {:else}
+        <Link href={url} class={className} aria-current={isActive(url) ? 'page' : undefined} {onclick}>{label}</Link>
+    {/if}
+{/snippet}
 
 <div class="flex min-h-screen flex-col">
     <header class="sticky top-0 z-40 border-b border-line/70 bg-white/95 backdrop-blur">
@@ -36,16 +50,12 @@
             </Link>
 
             <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Navigasi utama">
-                {#each navigation as item (item.href)}
-                    <Link
-                        href={item.href}
-                        class="text-sm font-semibold whitespace-nowrap transition hover:text-primary {isActive(item.href) ? 'text-primary' : 'text-ink'}"
-                        aria-current={isActive(item.href) ? 'page' : undefined}
-                    >
-                        {item.label}
-                    </Link>
+                {#each navigation as item, index (`${index}-${item.url}`)}
+                    {@render smartLink(item.url, `text-sm font-semibold whitespace-nowrap transition hover:text-primary ${isActive(item.url) ? 'text-primary' : 'text-ink'}`, item.label)}
                 {/each}
-                <Link href="/daftar" class="btn-primary py-2.5 whitespace-nowrap">Daftar Magang</Link>
+                {#if hasCta}
+                    {@render smartLink(layout.nav_cta_url, 'btn-primary py-2.5 whitespace-nowrap', layout.nav_cta_label)}
+                {/if}
             </nav>
 
             <button
@@ -68,16 +78,12 @@
 
         {#if isMenuOpen}
             <nav id="mobile-menu" class="border-t border-line bg-white px-4 pb-4 lg:hidden" aria-label="Navigasi seluler">
-                {#each navigation as item (item.href)}
-                    <Link
-                        href={item.href}
-                        class="block py-3 text-base font-semibold {isActive(item.href) ? 'text-primary' : 'text-ink'}"
-                        onclick={() => (isMenuOpen = false)}
-                    >
-                        {item.label}
-                    </Link>
+                {#each navigation as item, index (`${index}-${item.url}`)}
+                    {@render smartLink(item.url, `block py-3 text-base font-semibold ${isActive(item.url) ? 'text-primary' : 'text-ink'}`, item.label, () => (isMenuOpen = false))}
                 {/each}
-                <Link href="/daftar" class="btn-primary mt-2 w-full" onclick={() => (isMenuOpen = false)}>Daftar Magang</Link>
+                {#if hasCta}
+                    {@render smartLink(layout.nav_cta_url, 'btn-primary mt-2 w-full', layout.nav_cta_label, () => (isMenuOpen = false))}
+                {/if}
             </nav>
         {/if}
     </header>
@@ -87,15 +93,26 @@
     </main>
 
     <footer id="kontak" class="bg-primary text-white">
-        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr]">
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1.2fr]">
             <div>
                 <BrandMark variant="lockup" />
-                <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
-                    Belajar langsung di proyek renovasi, interior, dan material bangunan bersama tim Jaya Intero di Medan.
-                </p>
+                {#if layout?.footer_tagline}
+                    <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/80">{layout.footer_tagline}</p>
+                {/if}
             </div>
 
-            <ul class="grid gap-4 text-sm sm:grid-cols-2">
+            {#if (layout?.footer_links ?? []).length > 0}
+                <nav aria-label="Link footer">
+                    <p class="label-tag text-white/60">Jelajahi</p>
+                    <ul class="mt-4 space-y-2.5 text-sm">
+                        {#each layout.footer_links as link, index (`${index}-${link.url}`)}
+                            <li>{@render smartLink(link.url, 'font-semibold text-white/90 underline-offset-2 hover:text-white hover:underline', link.label)}</li>
+                        {/each}
+                    </ul>
+                </nav>
+            {/if}
+
+            <ul class="grid gap-4 text-sm">
                 <li class="flex items-start gap-3">
                     <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" /></svg>
                     <span><span class="label-tag block text-white/60">Instagram</span>{contact.instagram}</span>
@@ -117,9 +134,42 @@
                 </li>
             </ul>
         </div>
+
+        {#if (layout?.affiliates ?? []).length > 0}
+            <div class="border-t border-white/15">
+                <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-4 px-4 py-8 sm:px-6">
+                    <p class="label-tag text-white/70">{layout.footer_affiliation_title || 'Berafiliasi dengan'}</p>
+                    <ul class="flex flex-wrap items-center gap-4">
+                        {#each layout.affiliates as affiliate (affiliate.id)}
+                            <li>
+                                <svelte:element
+                                    this={affiliate.website_url ? 'a' : 'div'}
+                                    href={affiliate.website_url ?? undefined}
+                                    target={affiliate.website_url ? '_blank' : undefined}
+                                    rel={affiliate.website_url ? 'noopener' : undefined}
+                                    class="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5 text-primary-dark shadow-sm transition hover:-translate-y-0.5"
+                                >
+                                    <img
+                                        src={affiliate.logo_url ?? '/images/logo-placeholder.svg'}
+                                        alt="Logo {affiliate.name}"
+                                        width="120"
+                                        height="48"
+                                        class="h-10 w-28 object-contain"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                    <span class="text-sm font-extrabold">{affiliate.name}</span>
+                                </svelte:element>
+                            </li>
+                        {/each}
+                    </ul>
+                </div>
+            </div>
+        {/if}
+
         <div class="border-t border-white/15">
             <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-white/60 sm:px-6">
-                © {new Date().getFullYear()} Jaya Intero. Semua hak dilindungi.
+                © {new Date().getFullYear()} {layout?.footer_copyright || 'Jaya Intero. Semua hak dilindungi.'}
             </p>
         </div>
     </footer>

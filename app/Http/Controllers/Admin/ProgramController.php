@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\EducationLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProgramRequest;
+use App\Models\Partner;
 use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -39,6 +40,7 @@ class ProgramController extends Controller
         return Inertia::render('Admin/Programs/Form', [
             'program' => null,
             'educationLevels' => EducationLevel::options(),
+            'partners' => $this->partnerOptions(),
         ]);
     }
 
@@ -53,13 +55,14 @@ class ProgramController extends Controller
     {
         return Inertia::render('Admin/Programs/Form', [
             'program' => [
-                ...$program->only('id', 'title', 'slug', 'division', 'summary', 'description', 'qualifications', 'custom_html', 'duration_months', 'quota', 'is_published'),
+                ...$program->only('id', 'title', 'slug', 'division', 'partner_id', 'summary', 'description', 'qualifications', 'custom_html', 'duration_months', 'quota', 'is_published'),
                 'education_levels' => $program->education_levels->map->value->values(),
                 'opens_at' => $program->opens_at?->toDateString(),
                 'closes_at' => $program->closes_at?->toDateString(),
                 'has_deadline' => $program->closes_at !== null,
             ],
             'educationLevels' => EducationLevel::options(),
+            'partners' => $this->partnerOptions(),
         ]);
     }
 
@@ -68,6 +71,18 @@ class ProgramController extends Controller
         $program->update($this->attributesFrom($request));
 
         return to_route('admin.programs.index')->with('status', 'Program berhasil diperbarui.');
+    }
+
+    /**
+     * @return list<array{value: int, label: string}>
+     */
+    private function partnerOptions(): array
+    {
+        return Partner::query()
+            ->ordered()
+            ->get()
+            ->map(fn (Partner $partner): array => ['value' => $partner->id, 'label' => "{$partner->name} ({$partner->type->label()})"])
+            ->all();
     }
 
     /**

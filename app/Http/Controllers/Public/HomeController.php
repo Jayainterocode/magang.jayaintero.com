@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Http\Seo\SeoMeta;
 use App\Models\Page;
+use App\Models\Partner;
 use App\Models\Post;
 use App\Models\Program;
 use Illuminate\Support\Str;
@@ -18,6 +19,7 @@ class HomeController extends Controller
         $page = Page::forKey('home');
 
         $openPrograms = Program::query()
+            ->with('partner')
             ->withAcceptedCount()
             ->published()
             ->orderByDesc('opens_at')
@@ -45,6 +47,7 @@ class HomeController extends Controller
             'faqs' => FaqController::published(limit: 4),
             'gallery' => GalleryController::items(limit: 6),
             'posts' => $latestPosts,
+            'partners' => Partner::forPublic(),
         ])->withViewData('seo', new SeoMeta(
             title: 'Program Magang Jaya Intero',
             description: 'Info dan pendaftaran magang Jaya Intero untuk siswa SMK dan mahasiswa: renovasi, interior, dan material bangunan di Medan.',

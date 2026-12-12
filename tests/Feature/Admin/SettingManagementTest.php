@@ -50,3 +50,12 @@ test('the sidebar hides recruitment menus from editors', function () {
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('auth.canManageRecruitment', true));
 });
+
+test('the settings screen links to the sitemap and robots.txt', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('seoLinks.sitemap', route('sitemap'))
+            ->where('seoLinks.robots', route('robots'))
+        );
+});
