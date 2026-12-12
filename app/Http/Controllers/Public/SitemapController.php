@@ -16,7 +16,7 @@ class SitemapController extends Controller
      */
     public function sitemap(): Response
     {
-        $staticPages = collect(['home', 'programs.index', 'posts.index', 'about', 'faq', 'gallery', 'applications.create'])
+        $staticPages = collect(['home', 'programs.index', 'posts.index', 'about', 'partners.index', 'faq', 'gallery', 'applications.create'])
             ->map(fn (string $routeName): array => ['loc' => route($routeName), 'lastmod' => null]);
 
         $programs = Program::query()

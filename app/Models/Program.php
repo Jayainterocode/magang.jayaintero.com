@@ -12,10 +12,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'title', 'slug', 'division', 'education_levels', 'summary', 'description',
+    'title', 'slug', 'division', 'partner_id', 'education_levels', 'summary', 'description',
     'qualifications', 'custom_html', 'duration_months', 'quota', 'opens_at', 'closes_at', 'is_published',
 ])]
 class Program extends Model
@@ -53,6 +54,16 @@ class Program extends Model
     }
 
     /**
+     * The partner running this program with Jaya Intero, if any.
+     *
+     * @return BelongsTo<Partner, $this>
+     */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    /**
      * The fields public program cards and the detail page share.
      *
      * @return array{title: string, slug: string, division: string, education_levels: list<string>, summary: string, duration_months: int, quota: ?int, opens_at: ?string, closes_at: ?string, is_open: bool}
@@ -63,6 +74,7 @@ class Program extends Model
             'title' => $this->title,
             'slug' => $this->slug,
             'division' => $this->division,
+            'partner' => $this->partner?->is_published ? $this->partner->name : null,
             'education_levels' => $this->education_levels->map->label()->values()->all(),
             'summary' => $this->summary,
             'duration_months' => $this->duration_months,

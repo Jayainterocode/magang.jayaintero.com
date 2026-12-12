@@ -14,6 +14,9 @@
         {/if}
     </div>
     <h3 class="mt-3 text-xl leading-snug font-extrabold text-primary">{program.title}</h3>
+    {#if program.partner}
+        <p class="mt-1 text-xs font-semibold text-muted">Bersama {program.partner}</p>
+    {/if}
     <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{program.summary}</p>
     <dl class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-xs">
         <div><dt class="sr-only">Jenjang</dt><dd class="font-bold">{program.education_levels.join(' · ')}</dd></div>

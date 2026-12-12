@@ -14,6 +14,7 @@ class ProgramController extends Controller
     public function index(): Response
     {
         $programs = Program::query()
+            ->with('partner')
             ->withAcceptedCount()
             ->published()
             ->orderByDesc('opens_at')
@@ -33,6 +34,8 @@ class ProgramController extends Controller
     public function show(Program $program): Response
     {
         abort_unless($program->is_published, 404);
+
+        $program->load('partner');
 
         return Inertia::render('Public/Programs/Show', [
             'program' => [

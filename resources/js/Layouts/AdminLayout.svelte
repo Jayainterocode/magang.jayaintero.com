@@ -20,6 +20,7 @@
             { label: 'Artikel', href: '/admin/posts', isReady: true },
             { label: 'FAQ', href: '/admin/faqs', isReady: true, contentOnly: true },
             { label: 'Galeri', href: '/admin/gallery', isReady: true, contentOnly: true },
+            { label: 'Mitra', href: '/admin/partners', isReady: true, contentOnly: true },
             { label: 'Halaman', href: '/admin/pages', isReady: true, contentOnly: true },
             { label: 'Pengguna', href: '/admin/users', isReady: true, adminOnly: true },
             { label: 'Pengaturan', href: '/admin/settings', isReady: true, adminOnly: true },

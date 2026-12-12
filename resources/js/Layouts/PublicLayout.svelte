@@ -93,6 +93,7 @@
                 <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
                     Belajar langsung di proyek renovasi, interior, dan material bangunan bersama tim Jaya Intero di Medan.
                 </p>
+                <Link href="/mitra" class="mt-4 inline-block text-sm font-bold text-white underline-offset-2 hover:underline">Kolaborasi & mitra →</Link>
             </div>
 
             <ul class="grid gap-4 text-sm sm:grid-cols-2">
