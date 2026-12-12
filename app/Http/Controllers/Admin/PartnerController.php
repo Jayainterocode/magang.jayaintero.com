@@ -44,7 +44,7 @@ class PartnerController extends Controller
     {
         Partner::create([
             ...$this->attributesFrom($request),
-            'logo' => $request->file('logo')?->store('partners', 'public'),
+            'logo' => $this->storeLogo($request),
         ]);
 
         return to_route('admin.partners.index')->with('status', 'Mitra berhasil ditambahkan.');
@@ -68,7 +68,7 @@ class PartnerController extends Controller
 
         if ($request->hasFile('logo') || $request->boolean('remove_logo')) {
             $this->deleteLogo($partner);
-            $attributes['logo'] = $request->file('logo')?->store('partners', 'public');
+            $attributes['logo'] = $this->storeLogo($request);
         }
 
         $partner->update($attributes);
@@ -96,6 +96,17 @@ class PartnerController extends Controller
             ...$request->safe()->only('name', 'type', 'description', 'website_url', 'sort_order'),
             'is_published' => $request->boolean('is_published'),
         ];
+    }
+
+    private function storeLogo(PartnerRequest $request): ?string
+    {
+        $path = $request->file('logo')?->store('partners', 'public');
+
+        if ($path !== null) {
+            Partner::tidyLogo($path);
+        }
+
+        return $path;
     }
 
     private function deleteLogo(Partner $partner): void

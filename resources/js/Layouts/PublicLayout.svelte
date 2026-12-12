@@ -99,6 +99,38 @@
                 {#if layout?.footer_tagline}
                     <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/80">{layout.footer_tagline}</p>
                 {/if}
+
+                {#if (layout?.affiliates ?? []).length > 0}
+                    <div class="mt-8">
+                        <p class="label-tag text-white/60">{layout.footer_affiliation_title || 'Berafiliasi dengan'}</p>
+                        <ul class="mt-3 space-y-3">
+                            {#each layout.affiliates as affiliate (affiliate.id)}
+                                <li>
+                                    <svelte:element
+                                        this={affiliate.website_url ? 'a' : 'div'}
+                                        href={affiliate.website_url ?? undefined}
+                                        target={affiliate.website_url ? '_blank' : undefined}
+                                        rel={affiliate.website_url ? 'noopener' : undefined}
+                                        class="group inline-flex items-center gap-4"
+                                    >
+                                        <span class="flex h-16 w-32 shrink-0 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-sm transition group-hover:-translate-y-0.5">
+                                            <img
+                                                src={affiliate.logo_url ?? '/images/logo-placeholder.svg'}
+                                                alt="Logo {affiliate.name}"
+                                                width="128"
+                                                height="64"
+                                                class="max-h-full max-w-full object-contain"
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                        </span>
+                                        <span class="text-sm leading-snug font-extrabold text-white group-hover:underline">{affiliate.name}</span>
+                                    </svelte:element>
+                                </li>
+                            {/each}
+                        </ul>
+                    </div>
+                {/if}
             </div>
 
             {#if (layout?.footer_links ?? []).length > 0}
@@ -134,38 +166,6 @@
                 </li>
             </ul>
         </div>
-
-        {#if (layout?.affiliates ?? []).length > 0}
-            <div class="border-t border-white/15">
-                <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-4 px-4 py-8 sm:px-6">
-                    <p class="label-tag text-white/70">{layout.footer_affiliation_title || 'Berafiliasi dengan'}</p>
-                    <ul class="flex flex-wrap items-center gap-4">
-                        {#each layout.affiliates as affiliate (affiliate.id)}
-                            <li>
-                                <svelte:element
-                                    this={affiliate.website_url ? 'a' : 'div'}
-                                    href={affiliate.website_url ?? undefined}
-                                    target={affiliate.website_url ? '_blank' : undefined}
-                                    rel={affiliate.website_url ? 'noopener' : undefined}
-                                    class="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5 text-primary-dark shadow-sm transition hover:-translate-y-0.5"
-                                >
-                                    <img
-                                        src={affiliate.logo_url ?? '/images/logo-placeholder.svg'}
-                                        alt="Logo {affiliate.name}"
-                                        width="120"
-                                        height="48"
-                                        class="h-10 w-28 object-contain"
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
-                                    <span class="text-sm font-extrabold">{affiliate.name}</span>
-                                </svelte:element>
-                            </li>
-                        {/each}
-                    </ul>
-                </div>
-            </div>
-        {/if}
 
         <div class="border-t border-white/15">
             <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-white/60 sm:px-6">

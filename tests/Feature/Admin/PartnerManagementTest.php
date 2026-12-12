@@ -88,3 +88,25 @@ test('interns cannot manage partners', function () {
     $this->actingAs($intern)->get(route('admin.partners.index'))->assertForbidden();
     $this->actingAs($intern)->post(route('admin.partners.store'), ['name' => 'X', 'type' => 'school', 'sort_order' => 0])->assertForbidden();
 });
+
+test('uploaded logos lose their blank margin and are scaled down', function () {
+    $image = imagecreatetruecolor(1600, 1000);
+    imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
+    imagefilledrectangle($image, 400, 300, 1199, 699, imagecolorallocate($image, 0, 51, 170));
+    $path = tempnam(sys_get_temp_dir(), 'logo').'.png';
+    imagepng($image, $path);
+
+    $this->actingAs($this->editor)
+        ->post(route('admin.partners.store'), [
+            'name' => 'CV Upper Digital Agency',
+            'type' => 'collaborator',
+            'logo' => new UploadedFile($path, 'logo.png', 'image/png', null, true),
+            'sort_order' => 0,
+        ])
+        ->assertRedirect(route('admin.partners.index'));
+
+    [$width, $height] = getimagesizefromstring(Storage::disk('public')->get(Partner::sole()->logo));
+
+    expect($width)->toBe(600)
+        ->and($height)->toBe(300);
+});
