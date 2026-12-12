@@ -6,10 +6,15 @@
      */
     let { name, links, errors, max, labelPlaceholder = 'Teks menu' } = $props();
 
-    let rows = $state(links.map((link) => ({ ...link, key: crypto.randomUUID() })));
+    // A plain counter keys the rows: crypto.randomUUID() only exists on HTTPS,
+    // so it breaks the editor on http:// sites such as the local Herd domain.
+    let nextKey = 0;
+
+    // The initial links seed the editable rows once; later prop changes are not merged in.
+    let rows = $state(links.map((link) => ({ ...link, key: nextKey++ })));
 
     function add() {
-        rows.push({ label: '', url: '/', key: crypto.randomUUID() });
+        rows.push({ label: '', url: '/', key: nextKey++ });
     }
 
     /** @param {number} index */
